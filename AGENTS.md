@@ -27,6 +27,7 @@
 - Local inclusive timetable cutoffs are stored on recurring slots and omitted from source upsert payloads, so sync preserves pause configuration; all dated expansion uses the shared operational-slot predicate.
 
 - Rotation adjustments are service-role-only rows reached through admin gate-cookie server functions; shared pure validation and stable one-time seed identities keep operator and validity rules consistent.
+  Dated handover seed sets are applied explicitly once using stable IDs, never on page load; regeneration stays in the shared timetable planner to preserve worked shifts.
 
 - Per-date schedule overrides (cancellations, substitutes) are resolved only by `src/domain/schedule-overrides.ts` and stored with the timetable meta in `app_settings`; weekly suspensions always win, so one resolver keeps board and shift planning consistent.
 
