@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { TimeField } from "@/components/form/TimeField";
 import {
   joinLocalDateTime,
@@ -27,18 +28,32 @@ export function LocalDateTimeField({
   onChange: (value: string) => void;
   disabled?: boolean;
 }) {
-  const date = localDatePart(value);
-  const time = localTimePart(value);
+  // Keep half-entered parts locally so clearing one part doesn't wipe the other
+  // and a new date/time can be typed back in; emit only complete values (or "").
+  const [date, setDate] = useState(() => localDatePart(value));
+  const [time, setTime] = useState(() => localTimePart(value));
+  useEffect(() => {
+    if (value) {
+      setDate(localDatePart(value));
+      setTime(localTimePart(value));
+    }
+  }, [value]);
+  const emit = (d: string, t: string) => {
+    setDate(d);
+    setTime(t);
+    if (d && t) onChange(joinLocalDateTime(d, t));
+    else if (value) onChange("");
+  };
 
   return (
     <TimeField
       id={id}
       label={label}
       value={time}
-      onChange={(nextTime) => onChange(joinLocalDateTime(date, nextTime))}
+      onChange={(nextTime) => emit(date, nextTime)}
       disabled={disabled}
       dateValue={date}
-      onDateChange={(nextDate) => onChange(joinLocalDateTime(nextDate, time))}
+      onDateChange={(nextDate) => emit(nextDate, time)}
       onNudge={(delta) => {
         const next = nudgeLocalDateTime(value, delta);
         if (next) onChange(next);
