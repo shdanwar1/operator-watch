@@ -1,7 +1,7 @@
 ## December handover
 - [x] Save five confirmed November–December assignments as dated rotation adjustments; shared regeneration returned 70 shifts / 228 classes, zero removals on both runs.
 - [x] Verify eight stored class assignments and 76 focused tests; automatic build OK. Calendar browser readback blocked: configured site password rejected by the real unlock screen.
-- [ ] Reassign November 30 Robert classes — waiting for the covering operator.
+- [x] Keep November 30 Robert classes at 19:30 and 20:30 with Victor, as confirmed; both live class rows already assigned to Victor. Added regression checks; no schedule rewrite needed.
 - [ ] Add December 1 Annalisa 00:00/01:00 classes — waiting for class names and durations; absent from timetable.
 
 # Run credit optimization

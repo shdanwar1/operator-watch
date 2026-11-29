@@ -10,6 +10,12 @@ const operator = (date: string, startTime: string) => resolveClassOperator({
 }).operator;
 
 describe("December handover", () => {
+  it("keeps Robert's November 30 class at 19:30 with Victor", () => {
+    expect(operator("2026-11-30", "19:30")).toBe("Victor");
+  });
+  it("keeps Robert's November 30 class at 20:30 with Victor", () => {
+    expect(operator("2026-11-30", "20:30")).toBe("Victor");
+  });
   it("keeps Alex on the last November Sunday weekend", () => {
     expect(operator("2026-11-29", "11:30")).toBe("Alex");
   });
