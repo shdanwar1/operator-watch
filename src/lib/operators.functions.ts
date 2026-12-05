@@ -40,8 +40,10 @@ async function requireSignedInOperator() {
 
 async function requireAdminSession() {
   const s = await requireGate();
-  if (!s.isAdmin) throw new Response("Admin access required", { status: 403 });
-  return s;
+  if (!s.isAdmin || !s.username) throw new Response("Admin access required", { status: 403 });
+  const { assertActiveOperator } = await import("./operator-active.server");
+  const me = await assertActiveOperator(s.username, true);
+  return { ...s, username: s.username, operatorId: me.id };
 }
 
 export type OperatorProfile = {
@@ -298,7 +300,8 @@ export const adminSetOperatorActive = createServerFn({ method: "POST" })
     },
   )
   .handler(async ({ data }) => {
-    await requireAdminSession();
+    const me = await requireAdminSession();
+    if (data.id === me.operatorId) throw new Error("You can't change your own account's active state");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: opRow, error: e0 } = await supabaseAdmin

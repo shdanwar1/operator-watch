@@ -20,6 +20,8 @@ async function requireOperator() {
   if (!session.data.siteUnlocked) throw new Response("Unauthorized", { status: 401 });
   const username = session.data.username ?? null;
   if (!username || session.data.isAdmin) throw new Response("Forbidden", { status: 403 });
+  const { assertActiveOperator } = await import("./operator-active.server");
+  await assertActiveOperator(username);
   return username;
 }
 
