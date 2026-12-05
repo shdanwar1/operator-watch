@@ -51,3 +51,10 @@ How to verify (30 seconds): Open a shift with a class checklist — untouched li
 Not done / next candidates:
 - Stale-tab indicator when the dashboard has been open for hours without refresh.
 - Live class "Now & Next" spotlight under the shift timer.
+
+## 2026-12-05 (Europe/Berlin) — "Now / Next" class line under the shift timer
+Problem: Mid-shift, operators had to scroll to Shift Overview to see which class is running and what comes next.
+Change: Under shift progress, a "Now" row (class name, ends in Xm) and a "Next" row (class name, start time, in Xm), derived from the same class status rule; updates every second, no new state. Files: src/routes/index.tsx.
+How to verify (30 seconds): Check in on a shift with classes → the timer card shows Now/Next; when a class ends the rows advance on their own.
+Not done / next candidates:
+- Stale-tab indicator when the dashboard has been open for hours without refresh.
