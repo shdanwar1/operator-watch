@@ -4,6 +4,7 @@
  * VAPID signing runs through `@block65/webcrypto-web-push`, which uses only
  * Web Crypto and therefore works in the edge runtime this app deploys to.
  */
+import { isAllowedPushEndpoint } from "./push-endpoint";
 import { buildPushPayload, type PushSubscription } from "@block65/webcrypto-web-push";
 
 export type StoredSubscription = {
@@ -42,6 +43,7 @@ export async function sendToSubscription(
   sub: StoredSubscription,
   payload: PushPayload,
 ): Promise<{ ok: boolean; gone: boolean; status: number }> {
+  if (!isAllowedPushEndpoint(sub.endpoint)) return { ok: false, gone: true, status: 0 };
   const subscription: PushSubscription = {
     endpoint: sub.endpoint,
     expirationTime: null,

@@ -92,6 +92,13 @@
       "when": 1794363078408,
       "tag": "0012_max_shift_duration",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796487527835,
+      "tag": "0013_remove_site_password_fallback",
+      "breakpoints": true
     }
   ]
 }

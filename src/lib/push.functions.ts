@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { isAllowedPushEndpoint } from "./push-endpoint";
 import { useSession } from "@tanstack/react-start/server";
 
 /**
@@ -53,7 +54,7 @@ function validateSubscription(data: SubscriptionInput): SubscriptionInput {
   const endpoint = String(data?.endpoint ?? "");
   const p256dh = String(data?.p256dh ?? "");
   const auth = String(data?.auth ?? "");
-  if (!/^https:\/\//.test(endpoint) || endpoint.length > 2000) {
+  if (!isAllowedPushEndpoint(endpoint) || endpoint.length > 2000) {
     throw new Error("Invalid push endpoint");
   }
   if (!p256dh || p256dh.length > 500 || !auth || auth.length > 500) {

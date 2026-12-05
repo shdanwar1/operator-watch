@@ -45,12 +45,13 @@ const id = (v: unknown) => {
 export const getClassTimecode = createServerFn({ method: "POST" })
   .inputValidator((d: { classId: string }) => ({ classId: id(d?.classId) }))
   .handler(async ({ data }): Promise<TimecodeState | null> => {
-    await requireOperator();
+    const operator = await requireOperator();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("class_timecodes")
       .select("state")
       .eq("class_id", data.classId)
+      .eq("operator", operator)
       .maybeSingle();
     if (error) throw new Error("Could not load timecode");
     return (row?.state as TimecodeState | undefined) ?? null;
@@ -133,11 +134,12 @@ export const deleteClassTimecode = createServerFn({ method: "POST" })
 /** All saved timecode sessions, newest first, plus ids the list deliberately hides. */
 export const listPastTimecodes = createServerFn({ method: "POST" }).handler(
   async (): Promise<{ rows: PastTimecode[]; hiddenIds: string[] }> => {
-    await requireOperator();
+    const operator = await requireOperator();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("class_timecodes")
       .select("class_id, class_name, teacher_name, class_date, state, updated_at")
+      .eq("operator", operator)
       .order("updated_at", { ascending: false })
       .limit(300);
     if (error) throw new Error("Could not load timecodes");
@@ -146,7 +148,8 @@ export const listPastTimecodes = createServerFn({ method: "POST" }).handler(
     // an unnamed local-only draft.
     const { data: allRows, error: idsError } = await supabaseAdmin
       .from("class_timecodes")
-      .select("class_id");
+      .select("class_id")
+      .eq("operator", operator);
     if (idsError) throw new Error("Could not load timecodes");
     const ids = (rows ?? []).map((r) => r.class_id);
     const times = new Map<string, { start: string; end: string }>();

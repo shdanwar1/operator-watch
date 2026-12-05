@@ -22,6 +22,11 @@ function getSessionConfig() {
   };
 }
 
+/** Escapes LIKE wildcards so ilike matches the exact name, ignoring case only. */
+function exactName(name: string) {
+  return name.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
 async function requireGate() {
   const session = await useSession<GateSession>(getSessionConfig());
   if (!session.data.siteUnlocked) {
@@ -34,7 +39,7 @@ async function requireGate() {
     const { data: op, error } = await supabaseAdmin
       .from("operators")
       .select("is_active")
-      .ilike("username", username)
+      .ilike("username", exactName(username))
       .maybeSingle();
     if (error) throw new Response("Could not verify operator", { status: 503 });
     if (!op || !op.is_active) throw new Response("Forbidden", { status: 403 });
@@ -99,7 +104,7 @@ export const listShifts = createServerFn({ method: "GET" }).handler(async () => 
   // Site-unlocked but not signed in is NOT authorization for any shift data.
   if (!isAdmin) {
     if (!username) return [];
-    q = q.ilike("operator_name", username);
+    q = q.ilike("operator_name", exactName(username));
   }
   const { data, error } = await q;
   if (error) throw new Error(error.message);
@@ -117,7 +122,7 @@ export const listScheduledShifts = createServerFn({ method: "GET" }).handler(asy
   // Operators only see their own scheduled shifts. Admins see everything.
   if (!isAdmin) {
     if (!username) return [];
-    q = q.ilike("assigned_operator", username);
+    q = q.ilike("assigned_operator", exactName(username));
   }
   const { data, error } = await q;
   if (error) throw new Error(error.message);
@@ -144,7 +149,7 @@ async function openAttendanceRow(username: string, scheduledShiftId: string | nu
     const { data } = scheduledShiftId
       ? await query.eq("scheduled_shift_id", scheduledShiftId).maybeSingle()
       : await query
-          .ilike("operator_name", canonical)
+          .ilike("operator_name", exactName(canonical))
           .order("check_in_at", { ascending: false })
           .limit(1)
           .maybeSingle();

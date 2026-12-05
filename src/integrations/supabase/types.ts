@@ -18,24 +18,25 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
       automation_health: {
         Row: {
           attempted_at: string
-          counters: Json
+          counters: NonNullable<Json>
           duration_ms: number
           error_code: string | null
           finished_at: string
@@ -44,11 +45,12 @@ export type Database = {
           last_success_at: string | null
           outcome: string
           process: string
-          stages: Json
+          stages: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           attempted_at: string
-          counters?: Json
+          counters?: NonNullable<Json>
           duration_ms?: number
           error_code?: string | null
           finished_at: string
@@ -57,11 +59,11 @@ export type Database = {
           last_success_at?: string | null
           outcome: string
           process: string
-          stages?: Json
+          stages?: NonNullable<Json>
         }
         Update: {
           attempted_at?: string
-          counters?: Json
+          counters?: NonNullable<Json>
           duration_ms?: number
           error_code?: string | null
           finished_at?: string
@@ -70,7 +72,7 @@ export type Database = {
           last_success_at?: string | null
           outcome?: string
           process?: string
-          stages?: Json
+          stages?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -89,6 +91,7 @@ export type Database = {
           uid: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dmc_class_id?: string | null
@@ -147,16 +150,17 @@ export type Database = {
           class_id: string
           class_name: string | null
           operator: string
-          state: Json
+          state: NonNullable<Json>
           teacher_name: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           class_date?: string | null
           class_id: string
           class_name?: string | null
           operator: string
-          state?: Json
+          state?: NonNullable<Json>
           teacher_name?: string | null
           updated_at?: string
         }
@@ -165,7 +169,7 @@ export type Database = {
           class_id?: string
           class_name?: string | null
           operator?: string
-          state?: Json
+          state?: NonNullable<Json>
           teacher_name?: string | null
           updated_at?: string
         }
@@ -179,6 +183,7 @@ export type Database = {
           operator_name: string
           specific_date: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           external_event_id: string
@@ -207,6 +212,7 @@ export type Database = {
           trailer_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           class_name: string
@@ -243,6 +249,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bio_info?: string | null
           created_at?: string
@@ -283,6 +290,7 @@ export type Database = {
           start_time_local: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           active_until?: string | null
@@ -329,10 +337,11 @@ export type Database = {
           is_active: boolean
           is_admin: boolean
           pin_hash: string | null
-          prefs: Json
+          prefs: NonNullable<Json>
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           calendar_ics_url?: string | null
           calendar_last_sync_at?: string | null
@@ -346,7 +355,7 @@ export type Database = {
           is_active?: boolean
           is_admin?: boolean
           pin_hash?: string | null
-          prefs?: Json
+          prefs?: NonNullable<Json>
           updated_at?: string
           username: string
         }
@@ -363,7 +372,7 @@ export type Database = {
           is_active?: boolean
           is_admin?: boolean
           pin_hash?: string | null
-          prefs?: Json
+          prefs?: NonNullable<Json>
           updated_at?: string
           username?: string
         }
@@ -387,6 +396,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -454,6 +464,7 @@ export type Database = {
           platform: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           auth: string
           browser?: string | null
@@ -514,6 +525,7 @@ export type Database = {
           valid_until: string
           weekday: number | null
         }
+        ComputedFields: never
         Insert: {
           bucket?: string | null
           created_at?: string
@@ -557,10 +569,11 @@ export type Database = {
           time_to_leave_attempted_at: string | null
           time_to_leave_calculated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_operator?: string | null
           created_at?: string
-          day_of_week?: number | null
+          day_of_week?: never
           end_time: string
           external_event_id?: string | null
           id?: string
@@ -576,7 +589,7 @@ export type Database = {
         Update: {
           assigned_operator?: string | null
           created_at?: string
-          day_of_week?: number | null
+          day_of_week?: never
           end_time?: string
           external_event_id?: string | null
           id?: string
@@ -597,7 +610,7 @@ export type Database = {
           check_in_at: string
           check_out_at: string | null
           checklists: Json | null
-          classes: Json
+          classes: NonNullable<Json>
           created_at: string
           id: string
           live_streams_count: number
@@ -606,12 +619,13 @@ export type Database = {
           operator_name: string
           scheduled_shift_id: string | null
         }
+        ComputedFields: never
         Insert: {
           auto_checkout_at_end?: boolean
           check_in_at?: string
           check_out_at?: string | null
           checklists?: Json | null
-          classes?: Json
+          classes?: NonNullable<Json>
           created_at?: string
           id?: string
           live_streams_count?: number
@@ -625,7 +639,7 @@ export type Database = {
           check_in_at?: string
           check_out_at?: string | null
           checklists?: Json | null
-          classes?: Json
+          classes?: NonNullable<Json>
           created_at?: string
           id?: string
           live_streams_count?: number
@@ -654,6 +668,7 @@ export type Database = {
           updated_at: string | null
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string | null
@@ -704,15 +719,18 @@ export type Database = {
         }[]
       }
       list_operators_for_selection: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           is_admin: boolean
           username: string
         }[]
       }
-      push_daily_maintenance: { Args: never; Returns: undefined }
-      push_dispatch_due: { Args: never; Returns: boolean }
+      push_daily_maintenance: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      push_dispatch_due: { Args: Record<PropertyKey, never>; Returns: boolean }
       push_key_open: {
         Args: { p_key: string; p_operator_id: string }
         Returns: boolean
