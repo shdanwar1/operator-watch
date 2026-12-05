@@ -283,6 +283,14 @@ export function formatHM(mins: number): string {
   return `${sign}${h}h ${String(m).padStart(2, "0")}m`;
 }
 
+/** Compact month total for the calendar tag: "42h", "42h 30m", "0h". */
+export function formatScheduledHours(mins: number): string {
+  const total = Math.max(0, Math.round(mins));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
 export function formatDiff(mins: number): string {
   const rounded = Math.round(mins);
   const sign = rounded > 0 ? "+" : rounded < 0 ? "-" : "";

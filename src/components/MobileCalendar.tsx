@@ -51,6 +51,7 @@ export function MobileCalendar(props: {
   weeks: Date[][];
   monthStart: Date;
   monthLabel: string;
+  scheduledLabel: string;
   today: Date;
   now: Date;
   selectedKey: string | null;
@@ -105,6 +106,12 @@ export function MobileCalendar(props: {
             {c}
           </span>
         ))}
+        <span
+          data-testid="scheduled-hours"
+          className="ml-auto shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-xs font-medium tabular-nums text-foreground"
+        >
+          {props.scheduledLabel}
+        </span>
       </div>
 
       <div className="rounded-[22px] border border-border bg-card p-3">

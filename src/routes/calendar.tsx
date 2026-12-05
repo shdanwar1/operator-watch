@@ -40,6 +40,7 @@ import { ChevronLeft, ChevronRight, Trash2, Save, RefreshCw, Loader2 } from "luc
 import { ShiftOverviewDialog } from "@/components/ShiftOverviewDialog";
 import { toast } from "sonner";
 import { MobileCalendar } from "@/components/MobileCalendar";
+import { formatScheduledHours, scheduledMinutesInMonth } from "@/lib/attendance";
 import { buildDisplayShifts, currentOrNextShift } from "@/lib/display-shifts";
 
 export const Route = createFileRoute("/calendar")({
@@ -326,6 +327,11 @@ function CalendarPage() {
     return d;
   }, [monthOffset]);
 
+  const scheduledLabel = useMemo(
+    () => `Scheduled: ${formatScheduledHours(scheduledMinutesInMonth(scheduled, monthStart))}`,
+    [scheduled, monthStart],
+  );
+
   const overrides = useMemo(
     () => new Set(scheduled.map((s) => s.specific_date).filter((v): v is string => !!v)),
     [scheduled],
@@ -469,6 +475,7 @@ function CalendarPage() {
             weeks={weeks}
             monthStart={monthStart}
             monthLabel={monthLabel}
+            scheduledLabel={scheduledLabel}
             today={today}
             now={now}
             selectedKey={selectedKey}
@@ -517,6 +524,14 @@ function CalendarPage() {
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
+        {!loading && (
+          <span
+            data-testid="scheduled-hours"
+            className="ml-auto rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-xs font-medium tabular-nums text-muted-foreground"
+          >
+            {scheduledLabel}
+          </span>
+        )}
       </div>
 
       {loading ? (
