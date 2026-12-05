@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, ChevronLeft, ChevronRight, ChevronRight as Chev, Plus } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, ChevronRight as Chev, Clock, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { shiftTypeCategories, type HourCategory } from "@/lib/attendance";
 import { listMyShiftClasses, type CalendarClassRow } from "@/lib/gcal.functions";
@@ -51,7 +51,7 @@ export function MobileCalendar(props: {
   weeks: Date[][];
   monthStart: Date;
   monthLabel: string;
-  scheduledLabel: string;
+  scheduledHours: string;
   today: Date;
   now: Date;
   selectedKey: string | null;
@@ -99,7 +99,7 @@ export function MobileCalendar(props: {
         </button>
       </div>
 
-      <div className="flex gap-4 px-1 text-sm text-muted-foreground">
+      <div className="flex items-center gap-3 px-1 text-xs text-muted-foreground">
         {(["day", "night", "weekend"] as const).map((c) => (
           <span key={c} className="inline-flex items-center gap-1.5 capitalize">
             <span className={cn("h-2 w-2 rounded-full", DOT[c])} />
@@ -108,9 +108,11 @@ export function MobileCalendar(props: {
         ))}
         <span
           data-testid="scheduled-hours"
-          className="ml-auto shrink-0 rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-xs font-medium tabular-nums text-foreground"
+          className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-2.5 py-1 text-[13px] tabular-nums text-primary-foreground shadow-sm"
         >
-          {props.scheduledLabel}
+          <Clock className="h-3 w-3 shrink-0 opacity-70" aria-hidden="true" />
+          <span className="opacity-70">Scheduled</span>
+          <span className="font-semibold">{props.scheduledHours}</span>
         </span>
       </div>
 

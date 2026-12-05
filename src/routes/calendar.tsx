@@ -36,7 +36,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Trash2, Save, RefreshCw, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, Trash2, Save, RefreshCw, Loader2 } from "lucide-react";
 import { ShiftOverviewDialog } from "@/components/ShiftOverviewDialog";
 import { toast } from "sonner";
 import { MobileCalendar } from "@/components/MobileCalendar";
@@ -327,8 +327,8 @@ function CalendarPage() {
     return d;
   }, [monthOffset]);
 
-  const scheduledLabel = useMemo(
-    () => `Scheduled: ${formatScheduledHours(scheduledMinutesInMonth(scheduled, monthStart))}`,
+  const scheduledHours = useMemo(
+    () => formatScheduledHours(scheduledMinutesInMonth(scheduled, monthStart)),
     [scheduled, monthStart],
   );
 
@@ -475,7 +475,7 @@ function CalendarPage() {
             weeks={weeks}
             monthStart={monthStart}
             monthLabel={monthLabel}
-            scheduledLabel={scheduledLabel}
+            scheduledHours={scheduledHours}
             today={today}
             now={now}
             selectedKey={selectedKey}
@@ -527,9 +527,11 @@ function CalendarPage() {
         {!loading && (
           <span
             data-testid="scheduled-hours"
-            className="ml-auto rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-xs font-medium tabular-nums text-muted-foreground"
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-sm tabular-nums text-primary-foreground shadow-sm"
           >
-            {scheduledLabel}
+            <Clock className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+            <span className="opacity-70">Scheduled</span>
+            <span className="font-semibold">{scheduledHours}</span>
           </span>
         )}
       </div>
