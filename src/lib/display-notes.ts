@@ -18,3 +18,12 @@ export function sendNotePatch(draft: string): { notes: string } | null {
 export function cancelNotePatch(): { notes: string } {
   return { notes: "" };
 }
+
+/** Derive the suggestion from this session, never from a previous teacher. */
+export function micAdjustmentMessage(teacherName?: string): string {
+  const name = teacherName?.trim();
+  const firstName = name && name !== "—" && name !== "-" ? name.split(/\s+/)[0] : "";
+  return firstName
+    ? `Hi ${firstName}, please adjust your mic!`
+    : "Please adjust your mic!";
+}

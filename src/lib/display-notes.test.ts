@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cancelNotePatch, notesControlAvailable, sendNotePatch } from "./display-notes";
+import { cancelNotePatch, micAdjustmentMessage, notesControlAvailable, sendNotePatch } from "./display-notes";
 import { DEFAULT_STUDIO_DISPLAY_STATE, type StudioDisplayState } from "./studio-display";
 
 function session(startOffsetMin: number): StudioDisplayState {
@@ -10,6 +10,18 @@ function session(startOffsetMin: number): StudioDisplayState {
 }
 
 describe("notes for display lifecycle", () => {
+  it("personalizes the mic suggestion with only the current teacher's first name", () => {
+    expect(micAdjustmentMessage("  Ulian   Topor  ")).toBe("Hi Ulian, please adjust your mic!");
+    expect(micAdjustmentMessage("Anne-Marie Smith")).toBe("Hi Anne-Marie, please adjust your mic!");
+    expect(micAdjustmentMessage("Isabel")).toBe("Hi Isabel, please adjust your mic!");
+  });
+
+  it("omits the greeting when the session has no teacher name", () => {
+    for (const name of [undefined, "", "   ", "—", "-"]) {
+      expect(micAdjustmentMessage(name)).toBe("Please adjust your mic!");
+    }
+  });
+
   it("is available before, during and after class while the session is active", () => {
     expect(notesControlAvailable(session(30))).toBe(true);
     expect(notesControlAvailable(session(-10))).toBe(true);

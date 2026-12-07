@@ -11,6 +11,8 @@
 
 ## Architecture
 
+- Studio Display quick messages derive from the current session in `display-notes.ts` and only fill the local draft; the existing Send action alone publishes them, preventing accidental live messages.
+
 - Automation health stores one sanitized latest result per existing process via an ordered, heartbeat-throttled service-role RPC; admin reads require the signed gate cookie, and telemetry failures never change process outcomes, so observability cannot block studio operations.
 
 - Timecode timeline progress derives from scheduled wall-clock bounds, not recording elapsed time; saved-session deletion uses the existing shared gate-operator boundary and also clears the current device draft.

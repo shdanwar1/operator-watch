@@ -1,3 +1,7 @@
+## Studio Display mic quick message
+- [x] Add a current-teacher first-name mic suggestion that fills the draft without sending, with a nameless-session fallback.
+- [x] Six focused tests pass; isolated actual-card browser checks at 1280px and 393px verify draft-only selection, editing, explicit Send and real /display readback with no errors or overflow; automatic build OK. Live operator page remains behind the unlock gate, so authenticated integration is not verified.
+
 ## December handover
 - [x] Save five confirmed November–December assignments as dated rotation adjustments; shared regeneration returned 70 shifts / 228 classes, zero removals on both runs.
 - [x] Verify eight stored class assignments and 76 focused tests; automatic build OK. Calendar browser readback blocked: configured site password rejected by the real unlock screen.

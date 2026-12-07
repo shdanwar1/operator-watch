@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Mic } from "lucide-react";
 import type { StudioDisplayState } from "@/lib/studio-display";
-import { cancelNotePatch, notesControlAvailable, sendNotePatch } from "@/lib/display-notes";
+import { cancelNotePatch, micAdjustmentMessage, notesControlAvailable, sendNotePatch } from "@/lib/display-notes";
 import { fmtClock } from "@/lib/class-interval";
 
 /**
@@ -25,6 +25,8 @@ export function ActiveDisplayCard({
 }) {
   // Local draft only — shared state.notes holds just the published message.
   const [draft, setDraft] = useState("");
+  const notesRef = useRef<HTMLTextAreaElement>(null);
+  const micMessage = micAdjustmentMessage(state.teacherName);
   const canEditNotes = notesControlAvailable(state);
   const published = (state.notes ?? "").trim();
   const title =
@@ -65,6 +67,7 @@ export function ActiveDisplayCard({
             </p>
           ) : null}
           <textarea
+            ref={notesRef}
             id="active-notes"
             rows={3}
             value={draft}
@@ -73,6 +76,20 @@ export function ActiveDisplayCard({
             placeholder={published ? "Type a new message…" : "Type your message…"}
             className="w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           />
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-auto max-w-full gap-2 rounded-lg py-2 text-left whitespace-normal"
+            disabled={!canEditNotes}
+            onClick={() => {
+              setDraft(micMessage);
+              notesRef.current?.focus();
+            }}
+          >
+            <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{micMessage}</span>
+          </Button>
           <div className="flex gap-2">
             <Button
               size="sm"
