@@ -1412,23 +1412,11 @@ function ActiveShiftPanel({
         ? `${Math.floor(remainingMin / 60)}h ${remainingMin % 60}m left`
         : `${remainingMin}m left`;
 
-  // At-a-glance "what's happening now / next" from the same class status
-  // rule the Shift Overview uses — display only, no new timers or state.
   const classStartMs = (c: CalendarClassRow) => {
     const [y, mo, dd] = c.specific_date.split("-").map(Number);
     const [h, mi] = c.start_time.split(":").map(Number);
     return new Date(y, mo - 1, dd, h, mi).getTime();
   };
-  const liveClass = importedClasses.find((c) => classStatusOf(c, now) === "live") ?? null;
-  const nextClass =
-    importedClasses
-      .filter((c) => classStatusOf(c, now) === "upcoming")
-      .sort((x, y) => classStartMs(x) - classStartMs(y))[0] ?? null;
-  const inLabel = (ms: number) => {
-    const m = Math.max(0, Math.ceil(ms / 60000));
-    return m >= 60 ? `in ${Math.floor(m / 60)}h ${m % 60}m` : m === 0 ? "now" : `in ${m}m`;
-  };
-  const liveEndMs = liveClass ? classStartMs(liveClass) + durationOf(liveClass) * 60000 : 0;
 
   const stage = activeChecklistStage(checklists, importedClasses.map((c) => ({
     id: c.id, startAt: classStartMs(c), status: classStatusOf(c, now),
@@ -1456,37 +1444,7 @@ function ActiveShiftPanel({
       <ShiftStatusHUD elapsed={d.long}
         started={checkInAt.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
         ends={shiftEnd ? fmtHM(shiftEnd) : null} lateMinutes={lateMin}
-        progress={shiftPct} remaining={remainingLabel}>
-          {(liveClass || nextClass) && (
-            <div
-              className="w-full space-y-1.5 text-left text-xs"
-              aria-live="polite"
-              data-testid="now-next"
-            >
-              {liveClass && (
-                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-                  <span className="rounded-full bg-live/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-live">Now</span>
-                  <span className="truncate font-medium">{liveClass.className}</span>
-                  <span className="tabular-nums text-muted-foreground">
-                    ends {inLabel(liveEndMs - now.getTime())}
-                  </span>
-                </div>
-              )}
-              {nextClass && (
-                <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Next</span>
-                  <span className="truncate">
-                    {nextClass.className}{" "}
-                    <span className="text-muted-foreground">{nextClass.start_time.slice(0, 5)}</span>
-                  </span>
-                  <span className="tabular-nums text-muted-foreground">
-                    {inLabel(classStartMs(nextClass) - now.getTime())}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-      </ShiftStatusHUD>
+        progress={shiftPct} remaining={remainingLabel} />
 
       {checklistsLoadError && !checklistsLoading && (
         <Card role="alert" className="border-destructive/40 max-lg:glass max-lg:rounded-[22px]">
