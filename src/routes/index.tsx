@@ -1619,12 +1619,14 @@ function ActiveShiftPanel({
       )}
 
       {showChecklists && (
+      <div id="end-shift-checklist" className="scroll-mt-4">
       <ChecklistPanel
         title="End Shift Checklist"
         items={checklists?.end.items ?? []}
         loading={checklistsLoading && !checklists}
         onToggleItem={(itemId, completed) => toggleItem({ section: "end" }, itemId, completed)}
       />
+      </div>
       )}
 
       {(canAuto || autoActive) && shiftEnd && (
@@ -1694,11 +1696,33 @@ function ActiveShiftPanel({
               size={84}
               resetSignal={resetSignal}
             />
-            {!endComplete && (
-              <p className="text-center text-xs text-muted-foreground">
-                Complete the End Shift Checklist before checking out.
-              </p>
-            )}
+            {!endComplete && (() => {
+              const endItems = checklists?.end.items ?? [];
+              const left = endItems.filter((it) => !it.completed).length;
+              return (
+                <button
+                  type="button"
+                  data-testid="end-checklist-jump"
+                  onClick={() =>
+                    document
+                      .getElementById("end-shift-checklist")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }
+                  className="press min-h-11 rounded-full px-4 text-center text-xs text-muted-foreground underline-offset-2 hover:underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {endItems.length > 0 ? (
+                    <>
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {left} of {endItems.length}
+                      </span>{" "}
+                      End Shift items left · Go to checklist ↑
+                    </>
+                  ) : (
+                    "Complete the End Shift Checklist before checking out."
+                  )}
+                </button>
+              );
+            })()}
           </CardContent>
         </Card>
       )}
