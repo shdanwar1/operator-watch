@@ -11,6 +11,8 @@
 
 ## Architecture
 
+- Checklist device sync uses gate-issued unguessable private Realtime topics and data-free database doorbells; clients refetch through existing operator-authorized reads and replay pending local ticks, so shift tables remain private and concurrent edits are preserved.
+
 - Active dashboard stages are derived in `active-checklist-stage.ts` from saved checklist completion and existing class lifecycle states; stage changes only reorder/expand presentation, never write status, attendance, or timers.
 - The shift HUD uses the dashboard's existing clock and schedule bounds, and class action links continue to open separate Studio Display and Timecode pages so production tools retain their own state.
 

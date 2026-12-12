@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { getMyShiftChecklists, setMyChecklistItem } from "@/lib/checklists.functions";
+import { getMyShiftChecklists, setMyChecklistItem, getMyChecklistSyncTopic } from "@/lib/checklists.functions";
 import { setChecklistItemState, type ShiftChecklists } from "@/domain/checklists";
+import { supabase } from "@/integrations/supabase/client";
+import { connectChecklistLiveSync } from "@/lib/checklist-live-sync";
 
 export type ChecklistTarget =
   | { section: "start" }
@@ -10,10 +12,11 @@ export type ChecklistTarget =
   | { section: "class"; classId: string };
 type Pending = { target: ChecklistTarget; itemId: string; completed: boolean };
 
-/** One server mutation per click, ordered locally; no polling or background reads. */
+/** Ordered optimistic writes, with protected readback when another device changes the shift. */
 export function useShiftChecklists(shiftId: string | null) {
   const read = useServerFn(getMyShiftChecklists);
   const write = useServerFn(setMyChecklistItem);
+  const topic = useServerFn(getMyChecklistSyncTopic);
   const [checklists, setChecklists] = useState<ShiftChecklists | null>(null);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -39,10 +42,10 @@ export function useShiftChecklists(shiftId: string | null) {
   }, []);
 
   const refresh = useCallback(
-    (id: string) => {
+    (id: string, silent = false) => {
       const ticket = ++request.current;
       const version = revision.current;
-      setLoading(true);
+      if (!silent) setLoading(true);
       setLoadError(false);
       read({ data: { shiftId: id } })
         .then((value) => {
@@ -55,7 +58,7 @@ export function useShiftChecklists(shiftId: string | null) {
           if (active.current !== id || ticket !== request.current) return;
           // Keep the last good snapshot; only surface an error when nothing is shown.
           if (!confirmed.current) setLoadError(true);
-          else toast.error("Could not refresh checklists");
+          else if (!silent) toast.error("Could not refresh checklists");
         })
         .finally(() => {
           if (active.current === id && ticket === request.current) setLoading(false);
@@ -74,6 +77,25 @@ export function useShiftChecklists(shiftId: string | null) {
     if (shiftId) refresh(shiftId);
     else setLoading(false);
   }, [shiftId, refresh]);
+
+  useEffect(() => {
+    if (!shiftId) return;
+    const catchUp = () => { if (!document.hidden) refresh(shiftId, true); };
+    const disconnect = connectChecklistLiveSync(
+      supabase,
+      () => topic({ data: { shiftId } }),
+      () => refresh(shiftId, true),
+    );
+    window.addEventListener("focus", catchUp);
+    window.addEventListener("online", catchUp);
+    document.addEventListener("visibilitychange", catchUp);
+    return () => {
+      disconnect();
+      window.removeEventListener("focus", catchUp);
+      window.removeEventListener("online", catchUp);
+      document.removeEventListener("visibilitychange", catchUp);
+    };
+  }, [shiftId, topic, refresh]);
 
   const sameTarget = (a: ChecklistTarget, b: ChecklistTarget) =>
     a.section === b.section &&
@@ -120,6 +142,8 @@ export function useShiftChecklists(shiftId: string | null) {
         if (active.current === id) {
           pending.current = pending.current.filter((op) => op !== operation);
           project();
+          // A remote event read may have raced this local save. Reconcile once the queue drains.
+          if (pending.current.length === 0) refresh(id, true);
         }
       });
     },

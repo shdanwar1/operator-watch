@@ -66,3 +66,22 @@ export const getMyShiftChecklists = createServerFn({ method: "POST" })
     const { readChecklistsForShift } = await import("./checklists.server");
     return readChecklistsForShift({ shiftId: data.shiftId, operator });
   });
+
+/** Issues an unguessable, receive-only private room for the operator's open shift. */
+export const getMyChecklistSyncTopic = createServerFn({ method: "POST" })
+  .inputValidator((data: { shiftId: string }) => {
+    const shiftId = String(data?.shiftId ?? "");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(shiftId)) {
+      throw new Error("Invalid shiftId");
+    }
+    return { shiftId };
+  })
+  .handler(async ({ data }): Promise<string> => {
+    const operator = await requireOperator();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: topic, error } = await supabaseAdmin.rpc("get_checklist_sync_topic", {
+      p_shift_id: data.shiftId, p_operator: operator,
+    });
+    if (error || typeof topic !== "string") throw new Response("Sync unavailable", { status: 403 });
+    return topic;
+  });

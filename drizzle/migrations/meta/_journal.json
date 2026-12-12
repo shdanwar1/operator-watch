@@ -99,6 +99,13 @@
       "when": 1796487527835,
       "tag": "0013_remove_site_password_fallback",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797083660635,
+      "tag": "0014_private_checklist_device_sync",
+      "breakpoints": true
     }
   ]
 }

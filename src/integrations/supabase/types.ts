@@ -144,6 +144,33 @@ export type Database = {
           },
         ]
       }
+      checklist_sync_channels: {
+        Row: {
+          expires_at: string
+          shift_id: string
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at?: string
+          shift_id: string
+          topic?: string
+        }
+        Update: {
+          expires_at?: string
+          shift_id?: string
+          topic?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_sync_channels_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: true
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       class_timecodes: {
         Row: {
           class_date: string | null
@@ -703,6 +730,10 @@ export type Database = {
         Args: { p_item_id: string; p_items: Json; p_patch: Json }
         Returns: Json
       }
+      can_receive_checklist_sync: {
+        Args: { p_topic: string }
+        Returns: boolean
+      }
       claim_push_delivery: {
         Args: {
           p_expires_at: string
@@ -717,6 +748,10 @@ export type Database = {
           attempts: number
           id: string
         }[]
+      }
+      get_checklist_sync_topic: {
+        Args: { p_operator: string; p_shift_id: string }
+        Returns: string
       }
       list_operators_for_selection: {
         Args: Record<PropertyKey, never>

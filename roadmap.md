@@ -1,3 +1,7 @@
+## Checklist device sync
+- [x] Add gate-issued private live checklist notifications; preserve optimistic saves and keep shift tables private.
+- [x] Real signed-in temporary-operator dashboard checks at 1042×864 and 393×852: phone tick reaches desktop in 0.67s, desktop untick reaches phone in 0.61s, offline reconnect catches up, concurrent edits survive reload, zero runtime errors. Temporary records removed; access revocation and anonymous denial verified; 526 tests pass and automatic build OK.
+
 ## Progressive operator dashboard UI
 - [x] Add compact sticky shift HUD, checklist-only active stages, and compact Studio Display icon; preserve existing production and checkout actions.
 - [x] Eight progression tests plus 17 existing checklist tests pass; actual-card isolated checks at 1042×864, 393×852 and 564×836 cover stage progression, manual review, copying, tool links and no overflow/runtime errors. Signed-in dashboard persistence/check-out verification remains blocked: available site password rejected by real Unlock screen.
