@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_ROTATION, resolveClassOperator } from "./shift-rotation";
+import { DEFAULT_ROTATION, planTimetableShifts, resolveClassOperator } from "./shift-rotation";
 import type { RotationAdjustment } from "./rotation-adjustments";
+import type { DmcTimetableSlot } from "./timetable";
 
 const adjustment: RotationAdjustment = {
   id: "de142026-0000-4000-8000-000000000001",
@@ -20,6 +21,27 @@ function operatorAt(date: string, startTime: string) {
 }
 
 describe("December 14 Brigid Boden class reassignment", () => {
+  it("combines all six Shad classes into one 12:00–19:30 shift", () => {
+    const slots: DmcTimetableSlot[] = [
+      ["12:30", 60], ["13:45", 60], ["15:00", 45],
+      ["16:00", 45], ["17:00", 60], ["18:15", 60],
+    ].map(([start, duration], index) => ({
+      sourceSlotId: `class-${index}`, sourceClassId: `c-${index}`, sourceInstructorId: "i",
+      dayLocal: 1, scheduleKey: "x", startTimeLocal: String(start),
+      durationMinutes: Number(duration), active: true, resumesOn: null,
+    }));
+    const existingAfternoonSwap: RotationAdjustment = {
+      ...adjustment, id: "e32efe93-ca8e-48c1-99e8-d5284b8eb924",
+      start_from: "14:30:00", start_to: "19:30:00", created_at: "2026-12-05T16:28:43Z",
+    };
+    const plans = planTimetableShifts({
+      slots, from: "2026-12-14", to: "2026-12-14", rotation: DEFAULT_ROTATION,
+      adjustments: [adjustment, existingAfternoonSwap],
+    });
+    expect(plans).toHaveLength(1);
+    expect(plans[0]).toMatchObject({ operator: "Shad", startTime: "12:00:00", endTime: "19:30:00" });
+    expect(plans[0]?.classes).toHaveLength(6);
+  });
   it("assigns the 12:30 Open Level class to Shad", () => {
     expect(operatorAt("2026-12-14", "12:30")).toBe("Shad");
   });
