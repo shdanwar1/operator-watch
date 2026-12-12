@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ExternalLink, CalendarDays, MoreHorizontal, Check, X, Copy, Timer } from "lucide-react";
+import { MonitorUp, CalendarDays, MoreHorizontal, Check, X, Copy, Timer } from "lucide-react";
 import { isBalletClass } from "@/lib/timecode";
 import { toast } from "sonner";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -109,6 +109,8 @@ export function ClassScheduleCard({
   onSetStatus,
   footer,
   renderClassExtra,
+  activeClassId,
+  unframed = false,
 }: {
   classes: CalendarClassRow[];
   now: Date;
@@ -119,14 +121,17 @@ export function ClassScheduleCard({
   footer?: React.ReactNode;
   /** Extra content rendered on its own line inside a class row (e.g. its checklist). */
   renderClassExtra?: (c: CalendarClassRow, status: ClassStatus) => React.ReactNode;
+  activeClassId?: string;
+  unframed?: boolean;
 }) {
   const navigate = useNavigate();
   if (classes.length === 0) return null;
 
   const states = classes.map((c) => classStatusOf(c, now));
+  const Frame = unframed ? "section" : Card;
 
   return (
-    <Card className="max-lg:glass max-lg:rounded-[22px]">
+    <Frame className={cn("min-w-0", !unframed && "max-lg:glass max-lg:rounded-[22px]")} aria-label={title}>
       <CardContent className="space-y-4 p-4 sm:p-5">
         <div className="flex items-center gap-2">
           <CalendarDays className="h-4 w-4 text-muted-foreground" />
@@ -181,7 +186,8 @@ export function ClassScheduleCard({
 
                 <div
                   className={cn(
-                    "my-1 flex flex-1 flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 transition-colors max-lg:rounded-2xl max-lg:border-[0.5px]",
+                    "my-1 flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3 transition-colors",
+                    activeClassId === c.id && "border-live/50",
                     isCancelled && "opacity-50",
                   )}
                 >
@@ -222,9 +228,11 @@ export function ClassScheduleCard({
                   </Badge>
                   {(st === "upcoming" || st === "live") && (
                     <Button
-                      size="sm"
-                      variant={st === "live" ? "default" : "outline"}
-                      className="shrink-0 max-lg:hidden"
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 shrink-0 max-lg:hidden"
+                      aria-label="Go to Studio Display"
+                      title="Go to Studio Display"
                       asChild
                     >
                       {/* The class is handed to the Studio Display control page,
@@ -240,8 +248,7 @@ export function ClassScheduleCard({
                           endTime: c.end_time,
                         })}
                       >
-                        Studio Display
-                        <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                        <MonitorUp className="h-4 w-4" />
                       </Link>
                     </Button>
                   )}
@@ -334,6 +341,6 @@ export function ClassScheduleCard({
 
         {footer ? <div className="border-t border-border pt-4">{footer}</div> : null}
       </CardContent>
-    </Card>
+    </Frame>
   );
 }

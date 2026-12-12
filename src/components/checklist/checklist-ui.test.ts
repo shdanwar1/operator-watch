@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CHECKLISTS } from "@/domain/checklist-templates";
+import { activeChecklistStage } from "@/lib/active-checklist-stage";
 import {
   buildShiftChecklists,
   checklistProgress,
@@ -171,15 +172,8 @@ describe("checkout gate", () => {
 });
 
 describe("operator dashboard wiring", () => {
-  it("places Start Shift under the timer and above Shift Overview", () => {
-    const start = dashboard.indexOf('title="Start Shift Checklist"');
-    const overview = dashboard.indexOf('title="Shift Overview"');
-    const end = dashboard.indexOf('title="End Shift Checklist"');
-    const hold = dashboard.indexOf('label="Hold to check out"');
-    expect(start).toBeGreaterThan(-1);
-    expect(start).toBeLessThan(overview);
-    expect(overview).toBeLessThan(end);
-    expect(end).toBeLessThan(hold);
+  it("prioritizes unfinished Start Shift using the real template snapshot", () => {
+    expect(activeChecklistStage(snapshot(), [{ id: "ballet-1", startAt: 1, status: "live" }])).toEqual({ section: "start" });
   });
 
   it("renders class checklists inside the class rows", () => {
@@ -196,8 +190,10 @@ describe("operator dashboard wiring", () => {
     expect(dashboard).toContain('readOnly={st === "cancelled"}');
   });
 
-  it("collapses checklists by default", () => {
-    expect(panel).toContain("useState(false)");
+  it("selects the class checklist after every real Start Shift item is completed", () => {
+    const saved = snapshot();
+    const ready = saved.start.items.reduce((acc, entry) => setChecklistItemState(acc, { section: "start" }, entry.id, true), saved);
+    expect(activeChecklistStage(ready, [{ id: "ballet-1", startAt: 1, status: "live" }])).toEqual({ section: "class", classId: "ballet-1" });
   });
 
   it("stops checklist clicks from reaching the class row controls", () => {

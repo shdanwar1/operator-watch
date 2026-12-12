@@ -1,3 +1,7 @@
+## Progressive operator dashboard UI
+- [x] Add compact sticky shift HUD, checklist-only active stages, and compact Studio Display icon; preserve existing production and checkout actions.
+- [x] Eight progression tests plus 17 existing checklist tests pass; actual-card isolated checks at 1042×864, 393×852 and 564×836 cover stage progression, manual review, copying, tool links and no overflow/runtime errors. Signed-in dashboard persistence/check-out verification remains blocked: available site password rejected by real Unlock screen.
+
 ## Studio Display mic quick message
 - [x] Add a current-teacher first-name mic suggestion that fills the draft without sending, with a nameless-session fallback.
 - [x] Six focused tests pass; isolated actual-card browser checks at 1280px and 393px verify draft-only selection, editing, explicit Send and real /display readback with no errors or overflow; automatic build OK. Live operator page remains behind the unlock gate, so authenticated integration is not verified.

@@ -39,6 +39,8 @@ import { ClassScheduleCard, classStatusOf, durationOf } from "@/components/Class
 import { ChecklistPanel } from "@/components/checklist/ChecklistPanel";
 import { useShiftChecklists } from "@/components/checklist/useShiftChecklists";
 import { isEndChecklistComplete } from "@/domain/checklists";
+import { activeChecklistStage } from "@/lib/active-checklist-stage";
+import { ShiftStatusHUD } from "@/components/ShiftStatusHUD";
 import { useCalendarSync, useSyncListener } from "@/hooks/useCalendarSync";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 
@@ -1428,38 +1430,36 @@ function ActiveShiftPanel({
   };
   const liveEndMs = liveClass ? classStartMs(liveClass) + durationOf(liveClass) * 60000 : 0;
 
+  const stage = activeChecklistStage(checklists, importedClasses.map((c) => ({
+    id: c.id, startAt: classStartMs(c), status: classStatusOf(c, now),
+  })));
+  const activeClass = stage.section === "class" ? importedClasses.find((c) => c.id === stage.classId) : null;
+  const renderChecklist = (c: CalendarClassRow, st: ReturnType<typeof classStatusOf>) => {
+    const entry = checklists?.classes.find((x) => x.classId === c.id);
+    if (!entry) return null;
+    return <ChecklistPanel variant="inline"
+      title={entry.type === "ballet" ? "Ballet Checklist" : "Workout Checklist"}
+      items={entry.items} readOnly={st === "cancelled"}
+      active={stage.section === "class" && stage.classId === c.id}
+      onToggleItem={(itemId, completed) => toggleItem({ section: "class", classId: c.id }, itemId, completed)} />;
+  };
+  const endChecklist = showChecklists ? (
+    <div id="end-shift-checklist" className="scroll-mt-40">
+      <ChecklistPanel title="End Shift Checklist" items={checklists?.end.items ?? []}
+        active={stage.section === "end"} loading={checklistsLoading && !checklists}
+        onToggleItem={(itemId, completed) => toggleItem({ section: "end" }, itemId, completed)} />
+    </div>
+  ) : null;
+
   return (
-    <div className="space-y-6">
-      <Card className="rise-in hero-aurora overflow-hidden">
-        <CardContent className="flex flex-col items-center gap-3 px-5 py-12 text-center">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            <span className="status-dot bg-live" />
-            Checked in
-          </div>
-          <div className="text-7xl font-semibold tabular-nums tracking-tight">{d.long}</div>
-          <div className="text-[13px] text-muted-foreground">
-            Started{" "}
-            {checkInAt.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
-            {times ? ` · Ends ${fmtTime(scheduledShift!.end_time)}` : ""}
-            {lateMin > 0 ? ` · ${lateMin}m late` : ""}
-          </div>
-          {shiftEnd && (
-            <div className="mt-3 w-full max-w-md">
-              <div className="mb-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>Shift progress</span>
-                <span className="tabular-nums">{remainingLabel}</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div
-                  className="h-full rounded-full bg-live transition-[width] duration-700 ease-out"
-                  style={{ width: `${shiftPct}%` }}
-                />
-              </div>
-            </div>
-          )}
+    <div className="space-y-4" data-active-stage={stage.section === "class" ? stage.classId : stage.section}>
+      <ShiftStatusHUD elapsed={d.long}
+        started={checkInAt.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })}
+        ends={shiftEnd ? fmtHM(shiftEnd) : null} lateMinutes={lateMin}
+        progress={shiftPct} remaining={remainingLabel}>
           {(liveClass || nextClass) && (
             <div
-              className="mt-2 w-full max-w-md space-y-1.5 text-left text-[13px]"
+              className="w-full space-y-1.5 text-left text-xs"
               aria-live="polite"
               data-testid="now-next"
             >
@@ -1486,8 +1486,7 @@ function ActiveShiftPanel({
               )}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </ShiftStatusHUD>
 
       {checklistsLoadError && !checklistsLoading && (
         <Card role="alert" className="border-destructive/40 max-lg:glass max-lg:rounded-[22px]">
@@ -1507,33 +1506,24 @@ function ActiveShiftPanel({
       {showChecklists && (
       <ChecklistPanel
         title="Start Shift Checklist"
+        active={stage.section === "start"}
         items={checklists?.start.items ?? []}
         loading={checklistsLoading && !checklists}
         onToggleItem={(itemId, completed) => toggleItem({ section: "start" }, itemId, completed)}
       />
       )}
 
+      {activeClass && (
+        <ClassScheduleCard unframed classes={[activeClass]} now={now} title="Active Checklist"
+          activeClassId={activeClass.id} onSetStatus={onSetClassStatus} renderClassExtra={renderChecklist} />
+      )}
+      {stage.section === "end" && endChecklist}
+
       {hasImported ? (
-        <ClassScheduleCard
-          classes={importedClasses}
-          now={now}
-          title="Shift Overview"
-          onSetStatus={onSetClassStatus}
-          renderClassExtra={(c, st) => {
-            const entry = checklists?.classes.find((x) => x.classId === c.id);
-            if (!entry) return null;
-            return (
-              <ChecklistPanel
-                variant="inline"
-                title={entry.type === "ballet" ? "Ballet Checklist" : "Workout Checklist"}
-                items={entry.items}
-                readOnly={st === "cancelled"}
-                onToggleItem={(itemId, completed) =>
-                  toggleItem({ section: "class", classId: c.id }, itemId, completed)
-                }
-              />
-            );
-          }}
+        stage.section !== "end" && <ClassScheduleCard unframed
+          classes={importedClasses.filter((c) => c.id !== activeClass?.id)}
+          now={now} title="Shift Overview" onSetStatus={onSetClassStatus}
+          renderClassExtra={renderChecklist}
         />
       ) : (
         <Card>
@@ -1617,16 +1607,7 @@ function ActiveShiftPanel({
         </Card>
       )}
 
-      {showChecklists && (
-      <div id="end-shift-checklist" className="scroll-mt-4">
-      <ChecklistPanel
-        title="End Shift Checklist"
-        items={checklists?.end.items ?? []}
-        loading={checklistsLoading && !checklists}
-        onToggleItem={(itemId, completed) => toggleItem({ section: "end" }, itemId, completed)}
-      />
-      </div>
-      )}
+      {stage.section !== "end" && endChecklist}
 
       {(canAuto || autoActive) && shiftEnd && (
         <Card className="max-lg:glass max-lg:rounded-[22px]">
@@ -1682,7 +1663,7 @@ function ActiveShiftPanel({
               busy={checkingOut}
               disabled={!endComplete}
               onComplete={handleHoldComplete}
-              size={84}
+              size={76}
               resetSignal={resetSignal}
             />
             {!endComplete && (() => {
@@ -1714,6 +1695,11 @@ function ActiveShiftPanel({
             })()}
           </CardContent>
         </Card>
+      )}
+
+      {hasImported && stage.section === "end" && (
+        <ClassScheduleCard unframed classes={importedClasses} now={now} title="Shift Overview"
+          onSetStatus={onSetClassStatus} renderClassExtra={renderChecklist} />
       )}
 
       {/* One dialog instance for every confirmation step. Swapping between

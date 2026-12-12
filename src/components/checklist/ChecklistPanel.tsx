@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { checklistProgress, nextChecklistItemId, type ChecklistSnapshotItem } from "@/domain/checklists";
 import { ChecklistItem } from "./ChecklistItem";
+import { Button } from "@/components/ui/button";
 
 /**
  * Collapsible checklist. Headings (Ballet / Workout) are display-only labels
@@ -15,6 +16,7 @@ export function ChecklistPanel({
   readOnly,
   loading,
   variant = "card",
+  active,
   onToggleItem,
 }: {
   title: string;
@@ -23,9 +25,13 @@ export function ChecklistPanel({
   loading?: boolean;
   /** "card" = standalone (Start / End), "inline" = inside a class row. */
   variant?: "card" | "inline";
+  /** Active stage expands automatically; manual review stays available. */
+  active?: boolean;
   onToggleItem: (itemId: string, completed: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [expansion, setExpansion] = useState({ active, open: active ?? false });
+  const open = expansion.active === active ? expansion.open : (active ?? false);
+  if (expansion.active !== active) setExpansion({ active, open });
   const { completed, total, complete } = checklistProgress(items);
   const nextId = readOnly ? null : nextChecklistItemId(items);
 
@@ -50,15 +56,16 @@ export function ChecklistPanel({
   ) : null;
 
   const header = (
-    <button
+    <Button
+      variant="ghost"
       type="button"
       onClick={(e) => {
         e.stopPropagation();
-        setOpen((v) => !v);
+        setExpansion({ active, open: !open });
       }}
       aria-expanded={open}
       className={cn(
-        "flex w-full touch-manipulation items-center gap-2 text-left transition-opacity active:opacity-70",
+        "flex h-auto w-full justify-start whitespace-normal touch-manipulation items-center gap-2 px-0 text-left hover:bg-transparent transition-opacity active:opacity-70",
         variant === "inline" ? "min-h-[40px] text-xs max-md:min-h-11" : "min-h-[44px]",
       )}
     >
@@ -83,7 +90,7 @@ export function ChecklistPanel({
           open && "rotate-180",
         )}
       />
-    </button>
+    </Button>
   );
 
   const body = !open ? null : loading ? (
@@ -127,7 +134,7 @@ export function ChecklistPanel({
   }
 
   return (
-    <Card className="max-lg:glass max-lg:rounded-[22px]">
+    <Card className={cn("rounded-lg", active && "border-live/50")}>
       <CardContent className="p-4 sm:p-5">
         {header}
         {progressBar}

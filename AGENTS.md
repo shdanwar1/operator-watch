@@ -11,6 +11,9 @@
 
 ## Architecture
 
+- Active dashboard stages are derived in `active-checklist-stage.ts` from saved checklist completion and existing class lifecycle states; stage changes only reorder/expand presentation, never write status, attendance, or timers.
+- The shift HUD uses the dashboard's existing clock and schedule bounds, and class action links continue to open separate Studio Display and Timecode pages so production tools retain their own state.
+
 - Studio Display quick messages derive from the current session in `display-notes.ts` and only fill the local draft; the existing Send action alone publishes them, preventing accidental live messages.
 
 - Automation health stores one sanitized latest result per existing process via an ordered, heartbeat-throttled service-role RPC; admin reads require the signed gate cookie, and telemetry failures never change process outcomes, so observability cannot block studio operations.

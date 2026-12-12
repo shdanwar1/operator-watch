@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+import { activeChecklistStage } from "./active-checklist-stage";
+import type { ShiftChecklists } from "@/domain/checklists";
+
+const item = (completed: boolean) => ({ id: "check", text: "Check microphone", completed });
+function snapshot(startDone: boolean, firstDone: boolean, secondDone: boolean): ShiftChecklists {
+  return {
+    start: { items: [item(startDone)] }, end: { items: [item(false)] },
+    classes: [
+      { classId: "class1", type: "workout", className: "Stretch", teacherName: "Isabel", startTime: "14:00", endTime: "14:45", items: [item(firstDone)] },
+      { classId: "class2", type: "ballet", className: "Ballet", teacherName: "Ulian", startTime: "15:00", endTime: "16:00", items: [item(secondDone)] },
+    ],
+  };
+}
+const classes = [
+  { id: "class1", startAt: 1, status: "live" as const },
+  { id: "class2", startAt: 2, status: "upcoming" as const },
+];
+describe("active checklist stage (presentation only)", () => {
+  it("starts with Start Shift while any start item is unfinished", () => {
+    expect(activeChecklistStage(snapshot(false, false, false), classes)).toEqual({ section: "start" });
+  });
+  it("opens the running class once Start Shift is complete", () => {
+    expect(activeChecklistStage(snapshot(true, false, false), classes)).toEqual({ section: "class", classId: "class1" });
+  });
+  it("advances to the next class when the running checklist is complete, without marking the class complete", () => {
+    expect(activeChecklistStage(snapshot(true, true, false), classes)).toEqual({ section: "class", classId: "class2" });
+    expect(classes[0]?.status).toBe("live");
+  });
+  it("surfaces End Shift when all class checklists are complete", () => {
+    expect(activeChecklistStage(snapshot(true, true, true), classes)).toEqual({ section: "end" });
+  });
+  it("skips cancelled and elapsed/completed classes", () => {
+    expect(activeChecklistStage(snapshot(true, false, false), [
+      { id: "class1", startAt: 1, status: "cancelled" },
+      { id: "class2", startAt: 2, status: "completed" },
+    ])).toEqual({ section: "end" });
+  });
+  it("orders the next checklist chronologically rather than by input order", () => {
+    expect(activeChecklistStage(snapshot(true, false, false), [...classes].reverse())).toEqual({ section: "class", classId: "class1" });
+  });
+  it("reopens Start Shift if a previously completed item is unticked", () => {
+    const saved = snapshot(true, true, false);
+    saved.start.items = [item(false)];
+    expect(activeChecklistStage(saved, classes)).toEqual({ section: "start" });
+  });
+  it("does not mutate snapshots and tolerates loading, empty and unsupported checklists", () => {
+    const saved = snapshot(true, false, false);
+    const before = JSON.stringify(saved);
+    activeChecklistStage(saved, classes);
+    expect(JSON.stringify(saved)).toBe(before);
+    expect(activeChecklistStage(null, classes)).toEqual({ section: "start" });
+    expect(activeChecklistStage({ start: { items: [] }, classes: [], end: { items: [] } }, classes)).toEqual({ section: "end" });
+  });
+});
