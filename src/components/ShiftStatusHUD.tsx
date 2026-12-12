@@ -28,7 +28,6 @@ export function ShiftStatusHUD({ elapsed, started, ends, lateMinutes, progress, 
           {remaining && <>
             <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Remaining</p>
             <p className="truncate text-sm font-semibold tabular-nums">{remaining}</p>
-            <p className="text-[11px] text-muted-foreground tabular-nums">{Math.round(progress)}% done</p>
           </>}
         </div>
       </div>
