@@ -3,12 +3,16 @@ import type { ShiftChecklists } from "@/domain/checklists";
 export type ChecklistStage = { section: "start" } | { section: "class"; classId: string } | { section: "end" };
 type StageClass = { id: string; startAt: number; status: "live" | "upcoming" | "completed" | "cancelled" };
 
-/** Presentation only: never changes class status or saved checklist completion. */
+/**
+ * Presentation only: never changes class status or saved checklist completion.
+ * A class checklist stays active until every item is ticked, even after the class time ends;
+ * only cancelled classes are skipped, so the card never jumps ahead of unfinished work.
+ */
 export function activeChecklistStage(snapshot: ShiftChecklists | null, classes: StageClass[]): ChecklistStage {
   if (!snapshot || snapshot.start.items.some((item) => !item.completed)) return { section: "start" };
   const candidates = [...classes].sort((a, b) => a.startAt - b.startAt);
   const next = candidates.find((c) => {
-    if (c.status === "completed" || c.status === "cancelled") return false;
+    if (c.status === "cancelled") return false;
     const entry = snapshot.classes.find((item) => item.classId === c.id);
     return entry?.items.some((item) => !item.completed) ?? false;
   });

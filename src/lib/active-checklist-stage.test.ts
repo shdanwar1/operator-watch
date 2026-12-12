@@ -30,11 +30,17 @@ describe("active checklist stage (presentation only)", () => {
   it("surfaces End Shift when all class checklists are complete", () => {
     expect(activeChecklistStage(snapshot(true, true, true), classes)).toEqual({ section: "end" });
   });
-  it("skips cancelled and elapsed/completed classes", () => {
-    expect(activeChecklistStage(snapshot(true, false, false), [
+  it("skips cancelled classes", () => {
+    expect(activeChecklistStage(snapshot(true, false, true), [
       { id: "class1", startAt: 1, status: "cancelled" },
-      { id: "class2", startAt: 2, status: "completed" },
+      { id: "class2", startAt: 2, status: "live" },
     ])).toEqual({ section: "end" });
+  });
+  it("keeps an ended class active until its checklist is finished, even when the next class is live", () => {
+    expect(activeChecklistStage(snapshot(true, false, false), [
+      { id: "class1", startAt: 1, status: "completed" },
+      { id: "class2", startAt: 2, status: "live" },
+    ])).toEqual({ section: "class", classId: "class1" });
   });
   it("orders the next checklist chronologically rather than by input order", () => {
     expect(activeChecklistStage(snapshot(true, false, false), [...classes].reverse())).toEqual({ section: "class", classId: "class1" });
