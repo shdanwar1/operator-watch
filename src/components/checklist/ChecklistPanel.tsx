@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ListChecks } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -34,6 +34,17 @@ export function ChecklistPanel({
   if (expansion.active !== active) setExpansion({ active, open });
   const { completed, total, complete } = checklistProgress(items);
   const nextId = readOnly ? null : nextChecklistItemId(items);
+  // A finished checklist has nothing left to do, so it stays a closed summary line.
+  const expandable = !(complete && total > 0 && !loading);
+  const isOpen = open && expandable;
+  const listRef = useRef<HTMLDivElement>(null);
+  // On opening, bring the next unticked item into view instead of item 1.
+  useEffect(() => {
+    if (!isOpen || !nextId) return;
+    const el = listRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(nextId)}"]`);
+    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
   // The header already reads "✓ 27 / 27" once everything is ticked, and an
   // untouched list has nothing to show — so the bar only exists mid-progress,
@@ -59,13 +70,14 @@ export function ChecklistPanel({
     <Button
       variant="ghost"
       type="button"
+      disabled={!expandable}
       onClick={(e) => {
         e.stopPropagation();
         setExpansion({ active, open: !open });
       }}
-      aria-expanded={open}
+      aria-expanded={expandable ? isOpen : undefined}
       className={cn(
-        "flex h-auto w-full justify-start whitespace-normal touch-manipulation items-center gap-2 px-0 text-left hover:bg-transparent transition-opacity active:opacity-70",
+        "flex h-auto w-full justify-start whitespace-normal touch-manipulation items-center gap-2 px-0 text-left hover:bg-transparent disabled:opacity-100 transition-opacity active:opacity-70",
         variant === "inline" ? "min-h-[40px] text-xs max-md:min-h-11" : "min-h-[44px]",
       )}
     >
@@ -84,26 +96,28 @@ export function ChecklistPanel({
         {complete && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
         {loading ? "…" : `${completed} / ${total}`}
       </span>
-      <ChevronDown
-        className={cn(
-          "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-          open && "rotate-180",
-        )}
-      />
+      {expandable && (
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+            isOpen && "rotate-180",
+          )}
+        />
+      )}
     </Button>
   );
 
-  const body = !open ? null : loading ? (
+  const body = !isOpen ? null : loading ? (
     <p className="px-2 py-3 text-xs text-muted-foreground">Loading checklist…</p>
   ) : total === 0 ? (
     <p className="px-2 py-3 text-xs text-muted-foreground">No checklist items.</p>
   ) : (
-    <div className="lg:max-h-[420px] lg:overflow-y-auto lg:overscroll-contain">
+    <div ref={listRef} className="lg:max-h-[420px] lg:overflow-y-auto lg:overscroll-contain">
       {items.map((item, i) => {
         const heading = item.heading;
         const showHeading = !!heading && heading !== items[i - 1]?.heading;
         return (
-          <div key={item.id}>
+          <div key={item.id} data-item-id={item.id} className="scroll-mt-2">
             {showHeading && (
               <div className="mt-3 px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground first:mt-0">
                 {heading}
@@ -128,7 +142,7 @@ export function ChecklistPanel({
       <div className="w-full" onClick={(e) => e.stopPropagation()} role="presentation">
         {header}
         {progressBar}
-        {open && <div className="mt-2 border-t border-border pt-2">{body}</div>}
+        {isOpen && <div className="mt-2 border-t border-border pt-2">{body}</div>}
       </div>
     );
   }
@@ -138,7 +152,7 @@ export function ChecklistPanel({
       <CardContent className="p-4 sm:p-5">
         {header}
         {progressBar}
-        {open && <div className="mt-3 border-t border-border pt-2">{body}</div>}
+        {isOpen && <div className="mt-3 border-t border-border pt-2">{body}</div>}
       </CardContent>
     </Card>
   );

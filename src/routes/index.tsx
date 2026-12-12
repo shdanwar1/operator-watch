@@ -1479,9 +1479,8 @@ function ActiveShiftPanel({
 
       {hasImported ? (
         stage.section !== "end" && <ClassScheduleCard unframed
-          classes={importedClasses.filter((c) => c.id !== activeClass?.id)}
+          classes={importedClasses} activeClassId={activeClass?.id}
           now={now} title="Shift Overview" onSetStatus={onSetClassStatus}
-          renderClassExtra={renderChecklist}
         />
       ) : (
         <Card>
@@ -1657,7 +1656,7 @@ function ActiveShiftPanel({
 
       {hasImported && stage.section === "end" && (
         <ClassScheduleCard unframed classes={importedClasses} now={now} title="Shift Overview"
-          onSetStatus={onSetClassStatus} renderClassExtra={renderChecklist} />
+          onSetStatus={onSetClassStatus} />
       )}
 
       {/* One dialog instance for every confirmation step. Swapping between
