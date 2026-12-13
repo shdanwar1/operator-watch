@@ -38,11 +38,17 @@ export function ChecklistPanel({
   const expandable = !(complete && total > 0 && !loading);
   const isOpen = open && expandable;
   const listRef = useRef<HTMLDivElement>(null);
-  // On opening, bring the next unticked item into view instead of item 1.
+  // Align the next unticked item at the list's top without scrolling the page.
   useEffect(() => {
     if (!isOpen || !nextId) return;
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(nextId)}"]`);
-    el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>(`[data-item-id="${CSS.escape(nextId)}"]`);
+    if (!list || !el) return;
+    list.style.paddingBottom = "0px";
+    const top = el.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop;
+    // Leave enough scroll room even when the next item is the final item.
+    list.style.paddingBottom = `${Math.max(0, list.clientHeight - (list.scrollHeight - top))}px`;
+    list.scrollTo({ top, behavior: "instant" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 
@@ -112,7 +118,7 @@ export function ChecklistPanel({
   ) : total === 0 ? (
     <p className="px-2 py-3 text-xs text-muted-foreground">No checklist items.</p>
   ) : (
-    <div ref={listRef} className="lg:max-h-[420px] lg:overflow-y-auto lg:overscroll-contain">
+    <div ref={listRef} className="max-h-[min(420px,60dvh)] overflow-y-auto overscroll-contain">
       {items.map((item, i) => {
         const heading = item.heading;
         const showHeading = !!heading && heading !== items[i - 1]?.heading;

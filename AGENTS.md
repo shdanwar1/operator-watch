@@ -11,6 +11,8 @@
 
 ## Architecture
 
+- Checklist opening scrolls only its bounded list to the first unfinished item, with trailing scroll room for final items; preserve original order and avoid page jumps on mobile.
+
 - Checklist device sync uses gate-issued unguessable private Realtime topics and data-free database doorbells; clients refetch through existing operator-authorized reads and replay pending local ticks, so shift tables remain private and concurrent edits are preserved.
 
 - Active dashboard stages are derived in `active-checklist-stage.ts` from saved checklist completion and existing class lifecycle states; stage changes only reorder/expand presentation, never write status, attendance, or timers.
