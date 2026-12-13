@@ -1,3 +1,8 @@
+## Database performance and run-credit review
+- [x] Measure current project usage, database health, query statistics, existing indexes and configured jobs.
+- [x] Remove unused checklist snapshots from attendance list reads; verify all other fields remain identical on live rows.
+- [ ] Compare recorded egress and active compute hours after publication over equivalent usage; waits on deployment and billing ingestion.
+
 ## Checklist device sync
 - [x] Add gate-issued private live checklist notifications; preserve optimistic saves and keep shift tables private.
 - [x] Real signed-in temporary-operator dashboard checks at 1042×864 and 393×852: phone tick reaches desktop in 0.67s, desktop untick reaches phone in 0.61s, offline reconnect catches up, concurrent edits survive reload, zero runtime errors. Temporary records removed; access revocation and anonymous denial verified; 526 tests pass and automatic build OK.

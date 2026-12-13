@@ -99,7 +99,11 @@ function normalizeShift(r: Record<string, unknown>): ShiftRow {
 export const listShifts = createServerFn({ method: "GET" }).handler(async () => {
   const { username, isAdmin } = await requireGate();
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  let q = supabaseAdmin.from("shifts").select("*").order("check_in_at", { ascending: false });
+  // Checklist snapshots are loaded separately by the checklist-authorized reads.
+  // Keep attendance reads lean without changing history, classes or checkout flags.
+  let q = supabaseAdmin.from("shifts")
+    .select("id, operator_name, check_in_at, check_out_at, live_streams_count, notes, created_at, scheduled_shift_id, classes, auto_checkout_at_end, max_checkout_at")
+    .order("check_in_at", { ascending: false });
   // Admins see every shift. Operators only see their own (case-insensitive).
   // Site-unlocked but not signed in is NOT authorization for any shift data.
   if (!isAdmin) {

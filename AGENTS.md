@@ -11,6 +11,8 @@
 
 ## Architecture
 
+- Attendance list reads select attendance, class and checkout fields explicitly; checklist snapshots stay in dedicated authorized reads to avoid repeatedly transferring large unused JSON.
+
 - Checklist opening scrolls only its bounded list to the first unfinished item, with trailing scroll room for final items; preserve original order and avoid page jumps on mobile.
 
 - Checklist device sync uses gate-issued unguessable private Realtime topics and data-free database doorbells; clients refetch through existing operator-authorized reads and replay pending local ticks, so shift tables remain private and concurrent edits are preserved.
