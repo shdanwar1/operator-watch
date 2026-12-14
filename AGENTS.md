@@ -43,3 +43,5 @@
 - Per-date schedule overrides (cancellations, substitutes) are resolved only by `src/domain/schedule-overrides.ts` and stored with the timetable meta in `app_settings`; weekly suspensions always win, so one resolver keeps board and shift planning consistent.
 
 - iOS home-screen install is manifest + Apple meta tags only (no app-shell service worker); push-sw.js stays the sole worker so previews never serve stale caches.
+
+- The active shift shows one "Shift Timeline": only the active class renders its checklist inline, and per-class Studio Display/Timecode/Copy actions stay visible on mobile, so no class is duplicated across cards.

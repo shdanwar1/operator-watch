@@ -1471,16 +1471,13 @@ function ActiveShiftPanel({
       />
       )}
 
-      {activeClass && (
-        <ClassScheduleCard unframed classes={[activeClass]} now={now} title="Active Checklist"
-          activeClassId={activeClass.id} onSetStatus={onSetClassStatus} renderClassExtra={renderChecklist} />
-      )}
       {stage.section === "end" && endChecklist}
 
       {hasImported ? (
         stage.section !== "end" && <ClassScheduleCard unframed
           classes={importedClasses} activeClassId={activeClass?.id}
-          now={now} title="Shift Overview" onSetStatus={onSetClassStatus}
+          now={now} title="Shift Timeline" onSetStatus={onSetClassStatus}
+          renderClassExtra={(c, st) => (c.id === activeClass?.id ? renderChecklist(c, st) : null)}
         />
       ) : (
         <Card>

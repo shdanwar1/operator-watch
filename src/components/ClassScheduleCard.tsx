@@ -230,7 +230,7 @@ export function ClassScheduleCard({
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 shrink-0 max-lg:hidden"
+                      className="h-8 w-8 shrink-0 touch-manipulation max-lg:h-11 max-lg:w-11"
                       aria-label="Go to Studio Display"
                       title="Go to Studio Display"
                       asChild
@@ -258,7 +258,7 @@ export function ClassScheduleCard({
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-8 w-8 shrink-0 max-lg:hidden"
+                        className="h-8 w-8 shrink-0 touch-manipulation max-lg:h-11 max-lg:w-11"
                         aria-label="Open timecode"
                         title="Open timecode"
                         onClick={() => {
@@ -280,7 +280,7 @@ export function ClassScheduleCard({
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="h-8 w-8 shrink-0"
+                    className="h-8 w-8 shrink-0 touch-manipulation max-lg:h-11 max-lg:w-11"
                     aria-label="Copy class filename"
                     title="Copy class filename"
                     onClick={async () => {
