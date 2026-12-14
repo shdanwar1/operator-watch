@@ -1471,10 +1471,8 @@ function ActiveShiftPanel({
       />
       )}
 
-      {stage.section === "end" && endChecklist}
-
       {hasImported ? (
-        stage.section !== "end" && <ClassScheduleCard unframed
+        <ClassScheduleCard unframed
           classes={importedClasses} activeClassId={activeClass?.id}
           now={now} title="Shift Timeline" onSetStatus={onSetClassStatus}
           renderClassExtra={(c, st) => (c.id === activeClass?.id ? renderChecklist(c, st) : null)}
@@ -1561,7 +1559,7 @@ function ActiveShiftPanel({
         </Card>
       )}
 
-      {stage.section !== "end" && endChecklist}
+      {endChecklist}
 
       {(canAuto || autoActive) && shiftEnd && (
         <Card className="max-lg:glass max-lg:rounded-[22px]">
@@ -1649,11 +1647,6 @@ function ActiveShiftPanel({
             })()}
           </CardContent>
         </Card>
-      )}
-
-      {hasImported && stage.section === "end" && (
-        <ClassScheduleCard unframed classes={importedClasses} now={now} title="Shift Overview"
-          onSetStatus={onSetClassStatus} />
       )}
 
       {/* One dialog instance for every confirmation step. Swapping between
