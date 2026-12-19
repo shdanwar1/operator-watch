@@ -14,13 +14,18 @@ const MAX_MS = 3000;
 export function StudioActivation({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
   const firedRef = useRef(false);
+  const onDoneRef = useRef(onDone);
+
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
 
   useEffect(() => {
     const finish = () => {
       if (firedRef.current) return;
       firedRef.current = true;
       try {
-        onDone();
+        onDoneRef.current();
       } catch (err) {
         console.error(err);
       }
@@ -35,10 +40,8 @@ export function StudioActivation({ onDone }: { onDone: () => void }) {
     ];
     return () => {
       timers.forEach(clearTimeout);
-      // If the overlay unmounts early, make sure the flow still completes.
-      finish();
     };
-  }, [onDone]);
+  }, []);
 
   return (
     <div
