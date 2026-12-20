@@ -53,6 +53,8 @@ export type DmcTimetableSlot = {
   resumesOn: string | null;
   /** Inclusive Berlin date cutoff; local scheduling configuration. */
   activeUntil?: string | null;
+  /** Local date-only exceptions to the cutoff; never written into source slots. */
+  operationalDates?: string[];
 };
 
 export type DmcTimetableSnapshot = {

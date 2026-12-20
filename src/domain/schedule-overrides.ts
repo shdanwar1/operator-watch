@@ -60,6 +60,21 @@ export function normalizeOverrides(raw: unknown): DmcScheduleOverride[] {
   return out;
 }
 
+/** Attach local cutoff exceptions by exact slot/date, without changing weekly slots. */
+export function withDateActivations(slots: DmcTimetableSlot[], raw: unknown): DmcTimetableSlot[] {
+  const dates = new Map<string, string[]>();
+  for (const activation of normalizeOverrides(raw)) {
+    if (activation.cancelled) continue;
+    const list = dates.get(activation.slotId) ?? [];
+    list.push(activation.date);
+    dates.set(activation.slotId, list);
+  }
+  return slots.map((slot) => {
+    const operationalDates = dates.get(slot.sourceSlotId);
+    return operationalDates ? { ...slot, operationalDates } : slot;
+  });
+}
+
 export function normalizePreviews(raw: unknown): DmcPreview[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((p) =>

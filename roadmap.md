@@ -1,3 +1,8 @@
+## December 20 one-day restoration
+- [x] Restore only Brigid Boden's 16:00 and 17:15 classes for Shad using date-only cutoff exceptions stored separately from refreshed source data; append to his protected worked shift through 18:30.
+- [x] Verify both stored classes and identical hashes for all other classes, shifts, settings, and recurring slots; test date-only activation, board assignment and frozen-work exclusion.
+- [ ] Publish the date-only timetable presentation update; the stored class restoration is already live. Signed-in visual confirmation remains behind the unlock screen.
+
 ## Database performance and run-credit review
 - [x] Measure current project usage, database health, query statistics, existing indexes and configured jobs.
 - [x] Remove unused checklist snapshots from attendance list reads; verify all other fields remain identical on live rows.

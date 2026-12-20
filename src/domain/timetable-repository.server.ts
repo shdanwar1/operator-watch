@@ -16,9 +16,10 @@ import type {
   DmcTimetableSlot,
   DmcTimetableSnapshot,
 } from "./timetable";
-import { normalizeOverrides, type DmcScheduleOverride } from "./schedule-overrides";
+import { normalizeOverrides, withDateActivations, type DmcScheduleOverride } from "./schedule-overrides";
 
 export const TIMETABLE_META_KEY = "dmc_timetable";
+export const TIMETABLE_DATE_ACTIVATIONS_KEY = "dmc_timetable_date_activations";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -243,13 +244,14 @@ export async function loadTimetableForMatching(): Promise<{
 /** Read the stored timetable back in domain shape. */
 export async function loadStoredTimetable(): Promise<StoredTimetable> {
   const db = await admin();
-  const [classesRes, instructorsRes, slotsRes, metaRes] = await Promise.all([
+  const [classesRes, instructorsRes, slotsRes, metaRes, activationsRes] = await Promise.all([
     db.from("dmc_classes").select("*"),
     db.from("dmc_instructors").select("*"),
     db.from("dmc_timetable_slots").select("*").order("day_local").order("start_time_local"),
     db.from("app_settings").select("value").eq("key", TIMETABLE_META_KEY).maybeSingle(),
+    db.from("app_settings").select("value").eq("key", TIMETABLE_DATE_ACTIVATIONS_KEY).maybeSingle(),
   ]);
-  for (const res of [classesRes, instructorsRes, slotsRes, metaRes]) {
+  for (const res of [classesRes, instructorsRes, slotsRes, metaRes, activationsRes]) {
     if (res.error) throw new Error(res.error.message);
   }
 
@@ -286,7 +288,7 @@ export async function loadStoredTimetable(): Promise<StoredTimetable> {
   return {
     classes,
     instructors,
-    slots,
+    slots: withDateActivations(slots, activationsRes.data?.value),
     overrides: normalizeOverrides(meta?.overrides),
     lastRefreshedAt: meta?.last_refreshed_at ?? null,
   };
