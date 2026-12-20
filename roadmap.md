@@ -1,3 +1,8 @@
+## Start Shift completion flow
+- [x] Add saved manual Start progression, final review and database lock protection; previously completed Starts retain their existing stage.
+- [x] Enhance drawn checkmark and gentle glow; actual-panel desktop/phone/reduced-motion checks cover final review, corrections, first class, lock and End. All 547 tests pass.
+- [ ] Signed-in live-shift/cross-device verification remains blocked by Unlock Studio.
+
 ## Manual checklist completion
 - [x] Add celebration, final review, and manual next/end buttons.
 - [x] Persist advancement and protect advanced checklists from edits across devices; enabled database trigger confirmed.

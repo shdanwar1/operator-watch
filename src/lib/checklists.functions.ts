@@ -98,3 +98,15 @@ export const advanceMyClassChecklist = createServerFn({ method: "POST" })
     const { advanceChecklistForShift } = await import("./checklists.server");
     return advanceChecklistForShift({ ...data, operator });
   });
+
+export const advanceMyStartChecklist = createServerFn({ method: "POST" })
+  .inputValidator((data: { shiftId: string }) => {
+    const shiftId = String(data?.shiftId ?? "");
+    if (!shiftId || shiftId.length > 64) throw new Error("Invalid checklist");
+    return { shiftId };
+  })
+  .handler(async ({ data }): Promise<ShiftChecklists> => {
+    const operator = await requireOperator();
+    const { advanceStartChecklistForShift } = await import("./checklists.server");
+    return advanceStartChecklistForShift({ ...data, operator });
+  });

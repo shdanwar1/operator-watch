@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { advanceClassChecklist, setChecklistItemState, syncClassChecklists, buildShiftChecklists } from "./checklists";
+import { advanceStartChecklist, advanceClassChecklist, setChecklistItemState, syncClassChecklists, buildShiftChecklists } from "./checklists";
 import { DEFAULT_CHECKLISTS } from "./checklist-templates";
 import { activeChecklistStage } from "@/lib/active-checklist-stage";
 const inputs = ["a", "b"].map((classId) => ({ classId, className: "Class", teacherName: "Teacher", startTime: "12:00", endTime: "13:00", durationMinutes: 60 }));
 function ready() {
   const snapshot = buildShiftChecklists(DEFAULT_CHECKLISTS, inputs);
   snapshot.start.items.forEach((i) => { i.completed = true; });
+  snapshot.start.advancedAt = "saved";
   snapshot.classes.forEach((c) => c.items.forEach((i) => { i.completed = true; }));
   return snapshot;
 }
@@ -39,5 +40,35 @@ describe("manual class progression", () => {
     const refreshed = syncClassChecklists(saved, DEFAULT_CHECKLISTS, inputs);
     expect(refreshed.classes[0]!.advancedAt).toBe("saved");
     expect(advanceClassChecklist(refreshed, "a", "later")).toBe(refreshed);
+  });
+});
+
+describe("manual Start Shift progression", () => {
+  function completedStart() {
+    const snapshot = ready();
+    delete snapshot.start.advancedAt;
+    return snapshot;
+  }
+  it("waits on Start indefinitely even after every item is complete", () => {
+    expect(activeChecklistStage(completedStart(), classes)).toEqual({ section: "start" });
+  });
+  it("allows corrections before Proceed and rejects advancement of unfinished items", () => {
+    const snapshot = completedStart();
+    const changed = setChecklistItemState(snapshot, { section: "start" }, snapshot.start.items[0]!.id, false);
+    expect(changed.start.items[0]!.completed).toBe(false);
+    expect(() => advanceStartChecklist(changed, "saved")).toThrow("Complete the checklist");
+  });
+  it("moves to the first class only on manual Proceed", () => {
+    expect(activeChecklistStage(advanceStartChecklist(completedStart(), "saved"), classes)).toEqual({ section: "class", classId: "a" });
+  });
+  it("locks Start after Proceed and survives reload and source refresh", () => {
+    const saved = advanceStartChecklist(completedStart(), "saved");
+    const refreshed = syncClassChecklists(JSON.parse(JSON.stringify(saved)), DEFAULT_CHECKLISTS, inputs);
+    expect(setChecklistItemState(refreshed, { section: "start" }, refreshed.start.items[0]!.id, false)).toBe(refreshed);
+    expect(refreshed.start.advancedAt).toBe("saved");
+    expect(advanceStartChecklist(refreshed, "later")).toBe(refreshed);
+  });
+  it("moves directly to End Shift if there are no eligible classes", () => {
+    expect(activeChecklistStage(advanceStartChecklist(completedStart(), "saved"), [])).toEqual({ section: "end" });
   });
 });

@@ -5,7 +5,7 @@ import type { ShiftChecklists } from "@/domain/checklists";
 const item = (completed: boolean) => ({ id: "check", text: "Check microphone", completed });
 function snapshot(startDone: boolean, firstDone: boolean, secondDone: boolean): ShiftChecklists {
   return {
-    start: { items: [item(startDone)] }, end: { items: [item(false)] },
+    start: { items: [item(startDone)], ...(startDone ? { advancedAt: "saved" } : {}) }, end: { items: [item(false)] },
     classes: [
       { classId: "class1", type: "workout", className: "Stretch", teacherName: "Isabel", startTime: "14:00", endTime: "14:45", items: [item(firstDone)] },
       { classId: "class2", type: "ballet", className: "Ballet", teacherName: "Ulian", startTime: "15:00", endTime: "16:00", items: [item(secondDone)] },
@@ -47,7 +47,7 @@ describe("active checklist stage (presentation only)", () => {
   });
   it("reopens Start Shift if a previously completed item is unticked", () => {
     const saved = snapshot(true, true, false);
-    saved.start.items = [item(false)];
+    saved.start = { items: [item(false)] };
     expect(activeChecklistStage(saved, classes)).toEqual({ section: "start" });
   });
   it("does not mutate snapshots and tolerates loading, empty and unsupported checklists", () => {

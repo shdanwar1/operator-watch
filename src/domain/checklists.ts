@@ -46,7 +46,7 @@ export type ChecklistClassSnapshot = {
 };
 
 export type ShiftChecklists = {
-  start: { items: ChecklistSnapshotItem[] };
+  start: { items: ChecklistSnapshotItem[]; advancedAt?: string };
   classes: ChecklistClassSnapshot[];
   end: { items: ChecklistSnapshotItem[] };
 };
@@ -190,7 +190,8 @@ export function setChecklistItemState(
     );
 
   if (target.section === "start") {
-    return { ...snapshot, start: { items: apply(snapshot.start.items) } };
+    if (snapshot.start.advancedAt) return snapshot;
+    return { ...snapshot, start: { ...snapshot.start, items: apply(snapshot.start.items) } };
   }
   if (target.section === "end") {
     return { ...snapshot, end: { items: apply(snapshot.end.items) } };
@@ -241,4 +242,11 @@ export function advanceClassChecklist(snapshot: ShiftChecklists, classId: string
   if (entry.advancedAt) return snapshot;
   if (!checklistProgress(entry.items).complete) throw new Error("Complete the checklist before proceeding");
   return { ...snapshot, classes: snapshot.classes.map((c) => c.classId === classId ? { ...c, advancedAt: at } : c) };
+}
+
+/** Start Shift waits for explicit progression and locks only once confirmed. */
+export function advanceStartChecklist(snapshot: ShiftChecklists, at: string): ShiftChecklists {
+  if (snapshot.start.advancedAt) return snapshot;
+  if (!checklistProgress(snapshot.start.items).complete) throw new Error("Complete the checklist before proceeding");
+  return { ...snapshot, start: { ...snapshot.start, advancedAt: at } };
 }

@@ -190,10 +190,10 @@ describe("operator dashboard wiring", () => {
     expect(dashboard).toContain('readOnly={st === "cancelled" || !!entry.advancedAt || advancing}');
   });
 
-  it("selects the class checklist after every real Start Shift item is completed", () => {
+  it("waits for manual Proceed after every real Start Shift item is completed", () => {
     const saved = snapshot();
     const ready = saved.start.items.reduce((acc, entry) => setChecklistItemState(acc, { section: "start" }, entry.id, true), saved);
-    expect(activeChecklistStage(ready, [{ id: "ballet-1", startAt: 1, status: "live" }])).toEqual({ section: "class", classId: "ballet-1" });
+    expect(activeChecklistStage(ready, [{ id: "ballet-1", startAt: 1, status: "live" }])).toEqual({ section: "start" });
   });
 
   it("stops checklist clicks from reaching the class row controls", () => {

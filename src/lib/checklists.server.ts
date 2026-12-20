@@ -13,6 +13,7 @@ import type { ScheduledShiftRow } from "./shifts.functions";
 import { DEFAULT_CHECKLISTS } from "@/domain/checklist-templates";
 import {
   advanceClassChecklist,
+  advanceStartChecklist,
   ensureShiftChecklists,
   isShiftChecklists,
   setChecklistItemState,
@@ -417,5 +418,16 @@ export async function advanceChecklistForShift(input: { shiftId: string; operato
     if (!sameOperator(shift.operator_name, input.operator)) throw new Response("Forbidden", { status: 403 });
     if (!isShiftChecklists(shift.checklists)) throw new Error("Checklist not found");
     return advanceClassChecklist(shift.checklists, input.classId, at);
+  });
+}
+
+/** Start progression uses the same operator-authorized ordered save boundary. */
+export async function advanceStartChecklistForShift(input: { shiftId: string; operator: string }): Promise<ShiftChecklists> {
+  const { sameOperator } = await import("@/domain/operator-identity");
+  const at = new Date().toISOString();
+  return updateChecklists(input.shiftId, (shift) => {
+    if (!sameOperator(shift.operator_name, input.operator)) throw new Response("Forbidden", { status: 403 });
+    if (!isShiftChecklists(shift.checklists)) throw new Error("Checklist not found");
+    return advanceStartChecklist(shift.checklists, at);
   });
 }

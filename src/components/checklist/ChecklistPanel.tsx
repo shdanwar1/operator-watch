@@ -45,23 +45,39 @@ export function ChecklistPanel({
   const expandable = !complete || (review && !!onProceed);
   const isOpen = open && expandable;
   const celebration = useRef<HTMLDivElement>(null);
+  const completionMark = useRef<SVGPathElement>(null);
+  const completionHalo = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (!complete) setReview(false);
   }, [complete]);
   useEffect(() => {
-    if (completionScreen) {
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        celebration.current?.animate([
-          { opacity: 0, transform: "scale(.97)" },
-          { opacity: 1, transform: "scale(1)" },
-        ], { duration: 450, easing: "ease-out" });
-      }
-    }
+    if (!completionScreen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animations = [
+      celebration.current?.animate([
+        { opacity: 0, transform: "translateY(6px) scale(.98)" },
+        { opacity: 1, transform: "translateY(0) scale(1)" },
+      ], { duration: 360, easing: "cubic-bezier(.16,1,.3,1)" }),
+      completionMark.current?.animate([
+        { strokeDashoffset: 1 }, { strokeDashoffset: 0 },
+      ], { duration: 480, delay: 100, fill: "backwards", easing: "ease-out" }),
+      completionHalo.current?.animate([
+        { opacity: 0, transform: "scale(.7)" },
+        { opacity: .6, transform: "scale(1)", offset: .35 },
+        { opacity: 0, transform: "scale(1.5)" },
+      ], { duration: 850, easing: "ease-out" }),
+    ];
+    return () => animations.forEach((animation) => animation?.cancel());
   }, [completionScreen]);
   const completion = completionScreen ? (
-    <div ref={celebration} className="mt-2 rounded-lg border border-done/30 bg-done/10 p-3">
+    <div ref={celebration} className="mt-2 rounded-xl border border-done/30 bg-done/10 p-4">
       <div role="status" className="flex items-center gap-2 text-sm font-medium text-done">
-        <Check className="h-5 w-5 shrink-0" aria-hidden /> Checklist complete
+        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-done/15" aria-hidden>
+          <span ref={completionHalo} className="absolute inset-0 rounded-full border-2 border-done/40 opacity-0" />
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path ref={completionMark} d="m5 12 4 4 10-10" pathLength="1" strokeDasharray="1" strokeDashoffset="0" />
+          </svg>
+        </span>
+        Checklist complete
       </div>
       <Button variant="ghost" disabled={proceeding} className="mt-1 min-h-11 px-0 text-sm" onClick={(e) => {
         e.stopPropagation(); setReview(true); setExpansion({ active, open: true });
@@ -197,7 +213,9 @@ export function ChecklistPanel({
       <CardContent className="p-4 sm:p-5">
         {header}
         {progressBar}
+        {completion}
         {isOpen && <div className="mt-3 border-t border-border pt-2">{body}</div>}
+        {proceed}
       </CardContent>
     </Card>
   );

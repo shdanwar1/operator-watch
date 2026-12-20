@@ -9,7 +9,7 @@ type StageClass = { id: string; startAt: number; status: "live" | "upcoming" | "
  * completed checklists wait for manual advancement; only cancelled classes are skipped, so the card never jumps ahead of unfinished work.
  */
 export function activeChecklistStage(snapshot: ShiftChecklists | null, classes: StageClass[]): ChecklistStage {
-  if (!snapshot || snapshot.start.items.some((item) => !item.completed)) return { section: "start" };
+  if (!snapshot || (snapshot.start.items.length > 0 && !snapshot.start.advancedAt)) return { section: "start" };
   const candidates = [...classes].sort((a, b) => a.startAt - b.startAt);
   const next = candidates.find((c) => {
     if (c.status === "cancelled") return false;

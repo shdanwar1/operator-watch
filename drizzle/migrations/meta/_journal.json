@@ -113,6 +113,13 @@
       "when": 1797784518341,
       "tag": "0015_protect_advanced_checklists",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797785321509,
+      "tag": "0016_protect_advanced_start_checklist",
+      "breakpoints": true
     }
   ]
 }

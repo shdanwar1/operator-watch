@@ -1258,6 +1258,7 @@ function ActiveShiftPanel({
     loadError: checklistsLoadError,
     toggleItem,
     advanceClass,
+    advanceStart,
     advancing,
     reload: reloadChecklists,
   } = useShiftChecklists(shift.id);
@@ -1439,7 +1440,7 @@ function ActiveShiftPanel({
       title={entry.type === "ballet" ? "Ballet Checklist" : "Workout Checklist"}
       items={entry.items} readOnly={st === "cancelled" || !!entry.advancedAt || advancing}
       active={stage.section === "class" && stage.classId === c.id}
-      onProceed={() => { proceedFrom.current = c.id; advanceClass(c.id); }} proceeding={advancing}
+      onProceed={entry.advancedAt ? undefined : () => { proceedFrom.current = c.id; advanceClass(c.id); }} proceeding={advancing}
       proceedLabel={importedClasses.some((other) => other.id !== c.id && classStatusOf(other, now) !== "cancelled" &&
         checklists?.classes.some((k) => k.classId === other.id && !k.advancedAt && k.items.length > 0))
         ? "Proceed to next class →" : "All classes done → Go to end shift checklist"}
@@ -1478,6 +1479,12 @@ function ActiveShiftPanel({
       {showChecklists && (
       <ChecklistPanel
         title="Start Shift Checklist"
+        readOnly={!!checklists?.start.advancedAt || advancing}
+        onProceed={checklists?.start.advancedAt ? undefined : () => { proceedFrom.current = "start"; advanceStart(); }}
+        proceeding={advancing}
+        proceedLabel={importedClasses.some((c) => classStatusOf(c, now) !== "cancelled" &&
+          checklists?.classes.some((k) => k.classId === c.id && !k.advancedAt && k.items.length > 0))
+          ? "Proceed to first class →" : "Go to end shift checklist"}
         active={stage.section === "start"}
         items={checklists?.start.items ?? []}
         loading={checklistsLoading && !checklists}
