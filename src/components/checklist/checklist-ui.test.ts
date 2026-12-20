@@ -187,7 +187,7 @@ describe("operator dashboard wiring", () => {
   });
 
   it("makes a cancelled class checklist read-only", () => {
-    expect(dashboard).toContain('readOnly={st === "cancelled"}');
+    expect(dashboard).toContain('readOnly={st === "cancelled" || !!entry.advancedAt || advancing}');
   });
 
   it("selects the class checklist after every real Start Shift item is completed", () => {

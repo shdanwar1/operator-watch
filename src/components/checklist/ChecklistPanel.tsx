@@ -18,7 +18,13 @@ export function ChecklistPanel({
   variant = "card",
   active,
   onToggleItem,
+  onProceed,
+  proceedLabel,
+  proceeding,
 }: {
+  onProceed?: () => void;
+  proceedLabel?: string;
+  proceeding?: boolean;
   title: string;
   items: ChecklistSnapshotItem[];
   readOnly?: boolean;
@@ -34,9 +40,40 @@ export function ChecklistPanel({
   if (expansion.active !== active) setExpansion({ active, open });
   const { completed, total, complete } = checklistProgress(items);
   const nextId = readOnly ? null : nextChecklistItemId(items);
-  // A finished checklist has nothing left to do, so it stays a closed summary line.
-  const expandable = !(complete && total > 0 && !loading);
+  const [review, setReview] = useState(false);
+  const completionScreen = complete && !!onProceed && !review;
+  const expandable = !complete || (review && !!onProceed);
   const isOpen = open && expandable;
+  const celebration = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!complete) setReview(false);
+  }, [complete]);
+  useEffect(() => {
+    if (completionScreen) {
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        celebration.current?.animate([
+          { opacity: 0, transform: "scale(.97)" },
+          { opacity: 1, transform: "scale(1)" },
+        ], { duration: 450, easing: "ease-out" });
+      }
+    }
+  }, [completionScreen]);
+  const completion = completionScreen ? (
+    <div ref={celebration} className="mt-2 rounded-lg border border-done/30 bg-done/10 p-3">
+      <div role="status" className="flex items-center gap-2 text-sm font-medium text-done">
+        <Check className="h-5 w-5 shrink-0" aria-hidden /> Checklist complete
+      </div>
+      <Button variant="ghost" disabled={proceeding} className="mt-1 min-h-11 px-0 text-sm" onClick={(e) => {
+        e.stopPropagation(); setReview(true); setExpansion({ active, open: true });
+      }}>← Back to checklist</Button>
+    </div>
+  ) : null;
+  const proceed = complete && onProceed ? (
+    <Button className="mt-3 min-h-11 h-auto w-full whitespace-normal py-3" disabled={proceeding}
+      onClick={(e) => { e.stopPropagation(); onProceed(); }}>
+      {proceeding ? "Saving…" : proceedLabel ?? "Proceed to next class →"}
+    </Button>
+  ) : null;
   const listRef = useRef<HTMLDivElement>(null);
   // Align the next unticked item at the list's top without scrolling the page.
   useEffect(() => {
@@ -148,7 +185,9 @@ export function ChecklistPanel({
       <div className="w-full" onClick={(e) => e.stopPropagation()} role="presentation">
         {header}
         {progressBar}
+        {completion}
         {isOpen && <div className="mt-2 border-t border-border pt-2">{body}</div>}
+        {proceed}
       </div>
     );
   }

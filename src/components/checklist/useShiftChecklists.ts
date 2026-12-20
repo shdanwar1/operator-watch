@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { getMyShiftChecklists, setMyChecklistItem, getMyChecklistSyncTopic } from "@/lib/checklists.functions";
+import { getMyShiftChecklists, setMyChecklistItem, getMyChecklistSyncTopic, advanceMyClassChecklist } from "@/lib/checklists.functions";
 import { setChecklistItemState, type ShiftChecklists } from "@/domain/checklists";
 import { supabase } from "@/integrations/supabase/client";
 import { connectChecklistLiveSync } from "@/lib/checklist-live-sync";
@@ -16,6 +16,8 @@ type Pending = { target: ChecklistTarget; itemId: string; completed: boolean };
 export function useShiftChecklists(shiftId: string | null) {
   const read = useServerFn(getMyShiftChecklists);
   const write = useServerFn(setMyChecklistItem);
+  const advanceWrite = useServerFn(advanceMyClassChecklist);
+  const [advancing, setAdvancing] = useState(false);
   const topic = useServerFn(getMyChecklistSyncTopic);
   const [checklists, setChecklists] = useState<ShiftChecklists | null>(null);
   const [loading, setLoading] = useState(false);
@@ -150,5 +152,27 @@ export function useShiftChecklists(shiftId: string | null) {
     [shiftId, write, project, refresh],
   );
 
-  return { checklists, loading, loadError, toggleItem, reload: () => shiftId && refresh(shiftId) };
+  const advanceClass = useCallback((classId: string) => {
+    if (!shiftId || advancing) return;
+    const id = shiftId;
+    setAdvancing(true);
+    queue.current = queue.current.then(async () => {
+      try {
+        if (active.current !== id) return;
+        const saved = await advanceWrite({ data: { shiftId: id, classId } });
+        if (active.current === id) {
+          confirmed.current = saved;
+          revision.current++;
+          project();
+        }
+      } catch {
+        toast.error("Could not proceed. Check the checklist and try again.");
+        if (active.current === id) refresh(id);
+      } finally {
+        setAdvancing(false);
+      }
+    });
+  }, [shiftId, advancing, advanceWrite, project, refresh]);
+
+  return { advanceClass, advancing, checklists, loading, loadError, toggleItem, reload: () => shiftId && refresh(shiftId) };
 }

@@ -85,3 +85,16 @@ export const getMyChecklistSyncTopic = createServerFn({ method: "POST" })
     if (error || typeof topic !== "string") throw new Response("Sync unavailable", { status: 403 });
     return topic;
   });
+
+export const advanceMyClassChecklist = createServerFn({ method: "POST" })
+  .inputValidator((data: { shiftId: string; classId: string }) => {
+    const shiftId = String(data?.shiftId ?? "");
+    const classId = String(data?.classId ?? "");
+    if (!shiftId || shiftId.length > 64 || !classId || classId.length > 64) throw new Error("Invalid checklist");
+    return { shiftId, classId };
+  })
+  .handler(async ({ data }): Promise<ShiftChecklists> => {
+    const operator = await requireOperator();
+    const { advanceChecklistForShift } = await import("./checklists.server");
+    return advanceChecklistForShift({ ...data, operator });
+  });

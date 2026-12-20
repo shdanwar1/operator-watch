@@ -33,6 +33,8 @@ export type ChecklistSnapshotItem = ChecklistTemplateItem & {
 
 export type ChecklistClassSnapshot = {
   classId: string;
+  /** Set only by manual progression; locks this class checklist. */
+  advancedAt?: string;
   type: ClassChecklistType;
   className: string;
   teacherName: string;
@@ -164,7 +166,7 @@ export function syncClassChecklists(
       next.push(fresh);
       continue;
     }
-    next.push(prev.type === fresh.type ? { ...fresh, items: prev.items } : fresh);
+    next.push(prev.type === fresh.type ? { ...prev, ...fresh, items: prev.items } : (prev.advancedAt ? prev : fresh));
   }
   // Recorded progress is never thrown away by a reconciliation pass.
   for (const prev of snapshot.classes) {
@@ -194,6 +196,7 @@ export function setChecklistItemState(
     return { ...snapshot, end: { items: apply(snapshot.end.items) } };
   }
   const { classId } = target;
+  if (snapshot.classes.find((c) => c.classId === classId)?.advancedAt) return snapshot;
   return {
     ...snapshot,
     classes: snapshot.classes.map((c) =>
@@ -229,4 +232,13 @@ export function nextChecklistItemId(items: ChecklistSnapshotItem[]): string | nu
 export function isEndChecklistComplete(snapshot: unknown): boolean {
   if (!isShiftChecklists(snapshot)) return true;
   return snapshot.end.items.every((i) => i.completed);
+}
+
+/** Manual advancement is allowed only after the class checklist is complete. */
+export function advanceClassChecklist(snapshot: ShiftChecklists, classId: string, at: string): ShiftChecklists {
+  const entry = snapshot.classes.find((c) => c.classId === classId);
+  if (!entry) throw new Error("Checklist not found");
+  if (entry.advancedAt) return snapshot;
+  if (!checklistProgress(entry.items).complete) throw new Error("Complete the checklist before proceeding");
+  return { ...snapshot, classes: snapshot.classes.map((c) => c.classId === classId ? { ...c, advancedAt: at } : c) };
 }

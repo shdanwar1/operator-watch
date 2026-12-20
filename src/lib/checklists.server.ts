@@ -12,6 +12,7 @@ import { buildDisplayShifts, dateKey } from "./display-shifts";
 import type { ScheduledShiftRow } from "./shifts.functions";
 import { DEFAULT_CHECKLISTS } from "@/domain/checklist-templates";
 import {
+  advanceClassChecklist,
   ensureShiftChecklists,
   isShiftChecklists,
   setChecklistItemState,
@@ -406,4 +407,15 @@ export async function readChecklistsForShift(input: {
     console.error("syncClassesForShift failed", err);
     return isShiftChecklists(shift.checklists) ? shift.checklists : null;
   }
+}
+
+/** Authorized, compare-and-swap advancement; pending ticks cannot be overwritten. */
+export async function advanceChecklistForShift(input: { shiftId: string; operator: string; classId: string }): Promise<ShiftChecklists> {
+  const { sameOperator } = await import("@/domain/operator-identity");
+  const at = new Date().toISOString();
+  return updateChecklists(input.shiftId, (shift) => {
+    if (!sameOperator(shift.operator_name, input.operator)) throw new Response("Forbidden", { status: 403 });
+    if (!isShiftChecklists(shift.checklists)) throw new Error("Checklist not found");
+    return advanceClassChecklist(shift.checklists, input.classId, at);
+  });
 }

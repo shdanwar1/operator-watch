@@ -23,15 +23,15 @@ describe("active checklist stage (presentation only)", () => {
   it("opens the running class once Start Shift is complete", () => {
     expect(activeChecklistStage(snapshot(true, false, false), classes)).toEqual({ section: "class", classId: "class1" });
   });
-  it("advances to the next class when the running checklist is complete, without marking the class complete", () => {
-    expect(activeChecklistStage(snapshot(true, true, false), classes)).toEqual({ section: "class", classId: "class2" });
+  it("waits on a completed class until manual progression", () => {
+    expect(activeChecklistStage(snapshot(true, true, false), classes)).toEqual({ section: "class", classId: "class1" });
     expect(classes[0]?.status).toBe("live");
   });
-  it("surfaces End Shift when all class checklists are complete", () => {
-    expect(activeChecklistStage(snapshot(true, true, true), classes)).toEqual({ section: "end" });
+  it("does not open End Shift just because all classes are complete", () => {
+    expect(activeChecklistStage(snapshot(true, true, true), classes)).toEqual({ section: "class", classId: "class1" });
   });
   it("skips cancelled classes", () => {
-    expect(activeChecklistStage(snapshot(true, false, true), [
+    expect(activeChecklistStage({ ...snapshot(true, false, true), classes: snapshot(true, false, true).classes.map(c => ({ ...c, advancedAt: "saved" })) }, [
       { id: "class1", startAt: 1, status: "cancelled" },
       { id: "class2", startAt: 2, status: "live" },
     ])).toEqual({ section: "end" });

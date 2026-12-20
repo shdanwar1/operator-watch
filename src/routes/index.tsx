@@ -1257,6 +1257,8 @@ function ActiveShiftPanel({
     loading: checklistsLoading,
     loadError: checklistsLoadError,
     toggleItem,
+    advanceClass,
+    advancing,
     reload: reloadChecklists,
   } = useShiftChecklists(shift.id);
   // The server syncs class snapshots when classes change; pick the result up
@@ -1421,15 +1423,27 @@ function ActiveShiftPanel({
   const stage = activeChecklistStage(checklists, importedClasses.map((c) => ({
     id: c.id, startAt: classStartMs(c), status: classStatusOf(c, now),
   })));
+  const proceedFrom = useRef<string | null>(null);
+  const stageKey = stage.section === "class" ? stage.classId : stage.section;
+  useEffect(() => {
+    if (!proceedFrom.current || stageKey === proceedFrom.current) return;
+    proceedFrom.current = null;
+    const target = stageKey === "end" ? "end-shift-checklist" : `class-checklist-${stageKey}`;
+    document.getElementById(target)?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [stageKey]);
   const activeClass = stage.section === "class" ? importedClasses.find((c) => c.id === stage.classId) : null;
   const renderChecklist = (c: CalendarClassRow, st: ReturnType<typeof classStatusOf>) => {
     const entry = checklists?.classes.find((x) => x.classId === c.id);
     if (!entry) return null;
-    return <ChecklistPanel variant="inline"
+    return <div id={`class-checklist-${c.id}`} className="scroll-mt-40"><ChecklistPanel variant="inline"
       title={entry.type === "ballet" ? "Ballet Checklist" : "Workout Checklist"}
-      items={entry.items} readOnly={st === "cancelled"}
+      items={entry.items} readOnly={st === "cancelled" || !!entry.advancedAt || advancing}
       active={stage.section === "class" && stage.classId === c.id}
-      onToggleItem={(itemId, completed) => toggleItem({ section: "class", classId: c.id }, itemId, completed)} />;
+      onProceed={() => { proceedFrom.current = c.id; advanceClass(c.id); }} proceeding={advancing}
+      proceedLabel={importedClasses.some((other) => other.id !== c.id && classStatusOf(other, now) !== "cancelled" &&
+        checklists?.classes.some((k) => k.classId === other.id && !k.advancedAt && k.items.length > 0))
+        ? "Proceed to next class →" : "All classes done → Go to end shift checklist"}
+      onToggleItem={(itemId, completed) => toggleItem({ section: "class", classId: c.id }, itemId, completed)} /></div>;
   };
   const endChecklist = showChecklists ? (
     <div id="end-shift-checklist" className="scroll-mt-40">

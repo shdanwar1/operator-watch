@@ -46,3 +46,5 @@
 - iOS home-screen install is manifest + Apple meta tags only (no app-shell service worker); push-sw.js stays the sole worker so previews never serve stale caches.
 
 - The active shift shows one "Shift Timeline": only the active class renders its checklist inline, and per-class Studio Display/Timecode/Copy actions stay visible on mobile, so no class is duplicated across cards.
+
+- Manual class progression stores advancedAt in the existing checklist snapshot; preserve it on reconciliation and enforce item immutability in the database so reloads and other devices cannot unlock advanced work.

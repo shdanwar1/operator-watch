@@ -1,3 +1,9 @@
+## Manual checklist completion
+- [x] Add celebration, final review, and manual next/end buttons.
+- [x] Persist advancement and protect advanced checklists from edits across devices; enabled database trigger confirmed.
+- [x] All 542 tests pass; isolated actual-panel desktop/phone checks cover completion animation, review, corrections, manual next and end actions; automatic build OK.
+- [ ] Signed-in live-shift and cross-device advancement verification awaits operator access; preview stops at Unlock Studio.
+
 ## December 20 one-day restoration
 - [x] Restore only Brigid Boden's 16:00 and 17:15 classes for Shad using date-only cutoff exceptions stored separately from refreshed source data; append to his protected worked shift through 18:30.
 - [x] Verify both stored classes and identical hashes for all other classes, shifts, settings, and recurring slots; test date-only activation, board assignment and frozen-work exclusion.
