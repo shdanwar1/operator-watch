@@ -30,7 +30,15 @@ function getSessionConfig() {
 async function requireAdmin() {
   const session = await useSession<GateSession>(getSessionConfig());
   if (!session.data.siteUnlocked) throw new Error("Unauthorized");
-  if (!session.data.isAdmin) throw new Error("Admin access required");
+  const username = session.data.username;
+  if (!session.data.isAdmin || !username) throw new Error("Admin access required");
+  // The cookie's admin claim is re-checked so a disabled or demoted admin loses access.
+  const { assertActiveOperator } = await import("./operator-active.server");
+  try {
+    await assertActiveOperator(username, true);
+  } catch (e) {
+    throw new Error(e instanceof Response && e.status === 503 ? "Could not verify operator" : "Admin access required");
+  }
 }
 
 /** Current master templates (admin only). */

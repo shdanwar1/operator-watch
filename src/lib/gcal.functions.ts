@@ -23,7 +23,10 @@ async function requireOperator() {
   if (!session.data.siteUnlocked || session.data.isAdmin || !username) {
     throw new Response("Unauthorized", { status: 401 });
   }
-  return { username };
+  // A retained cookie stops working as soon as the operator is disabled.
+  const { assertActiveOperator } = await import("./operator-active.server");
+  const { id } = await assertActiveOperator(username);
+  return { username, id };
 }
 
 export const getMyCalendarUrl = createServerFn({ method: "GET" }).handler(async () => {
@@ -39,7 +42,7 @@ export const setMyCalendarUrl = createServerFn({ method: "POST" })
     return { url: data.url.slice(0, 2000) };
   })
   .handler(async ({ data }) => {
-    const { username } = await requireOperator();
+    const { id: operatorId } = await requireOperator();
     const { normalizeIcsUrl } = await import("./gcal-core");
     const normalized = data.url.trim() === "" ? null : normalizeIcsUrl(data.url);
     if (data.url.trim() !== "" && !normalized) {
@@ -79,7 +82,8 @@ export const setMyCalendarUrl = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin
       .from("operators")
       .update({ calendar_ics_url: normalized })
-      .ilike("username", username);
+      // By id, never a name pattern: "_" in a username would match other operators.
+      .eq("id", operatorId);
     if (error) throw new Error(error.message);
     return { ok: true, icsUrl: normalized };
   });

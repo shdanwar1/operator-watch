@@ -161,18 +161,20 @@ export const getGateStatus = createServerFn({ method: "GET" }).handler(async () 
 
   // If the signed-in operator has been deactivated, drop them from the session
   // so protected routes redirect back to the user-select screen immediately.
-  if (username && !isAdmin) {
+  // Administrators are re-checked too, so a disabled or demoted admin loses the admin pages.
+  if (username) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
       .from("operators")
-      .select("is_active")
-      .ilike("username", username)
+      .select("is_active, is_admin")
+      .ilike("username", username.replace(/[\\%_]/g, (c) => `\\${c}`))
       .maybeSingle();
     // A database error is not evidence that the operator was deactivated.
     // Signing them out on a transient failure would bounce everyone to the
     // user-select screen mid-shift, so only an authoritative answer — the row
     // is gone, or it says inactive — ends the session.
-    if (!error && (!row || (row as { is_active: boolean }).is_active === false)) {
+    const current = row as { is_active: boolean; is_admin: boolean } | null;
+    if (!error && (!current || current.is_active === false || (isAdmin && !current.is_admin))) {
       await session.update({ siteUnlocked, username: undefined, isAdmin: false });
       username = null;
       isAdmin = false;

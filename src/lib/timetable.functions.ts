@@ -26,9 +26,13 @@ function getSessionConfig() {
 
 async function requireAdmin() {
   const session = await useSession<GateSession>(getSessionConfig());
-  if (!session.data.siteUnlocked || !session.data.isAdmin) {
+  const username = session.data.username;
+  if (!session.data.siteUnlocked || !session.data.isAdmin || !username) {
     throw new Response("Admin access required", { status: 403 });
   }
+  // The cookie's admin claim is re-checked so a disabled or demoted admin loses access.
+  const { assertActiveOperator } = await import("./operator-active.server");
+  await assertActiveOperator(username, true);
 }
 
 export type TimetableRefreshResult =

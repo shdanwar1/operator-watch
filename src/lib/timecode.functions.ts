@@ -159,7 +159,9 @@ export const listPastTimecodes = createServerFn({ method: "POST" }).handler(
       const { data: cls } = await supabaseAdmin
         .from("calendar_classes")
         .select("id, start_time, end_time")
-        .in("id", ids);
+        .in("id", ids)
+        // Only the operator's own classes: a saved id must not reveal another operator's schedule.
+        .ilike("operator", operator.replace(/[\\%_]/g, (c) => `\\${c}`));
       for (const c of cls ?? []) times.set(c.id, { start: c.start_time.slice(0, 5), end: c.end_time.slice(0, 5) });
     }
     const visible = (rows ?? [])
